@@ -130,30 +130,34 @@ export default function ExperimentList() {
 
   return (
     <>
-      <div className={styles.header}>
-        <button
-          type="button"
-          className={styles.newButton}
-          onClick={() => setEditing("new")}
-        >
-          + New experiment
-        </button>
-      </div>
-
       <div className={styles.controls}>
         <StatusFilter value={status} counts={page.counts} onChange={setStatus} />
 
-        <label className="visuallyHidden" htmlFor={searchId}>
-          Search experiments
-        </label>
-        <input
-          className={styles.search}
-          id={searchId}
-          type="search"
-          placeholder="Search title, question, dataset"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        {/* Search and create are deliberately one group. In the usability
+            study all three participants reached for the search box when they
+            meant to create a record, so the two stay side by side and wrap
+            together rather than drifting onto separate rows. */}
+        <div className={styles.searchGroup}>
+          <label className="visuallyHidden" htmlFor={searchId}>
+            Search experiments
+          </label>
+          <input
+            className={styles.search}
+            id={searchId}
+            type="search"
+            placeholder="Search title, question, dataset"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+
+          <button
+            type="button"
+            className={styles.newButton}
+            onClick={() => setEditing("new")}
+          >
+            + New experiment
+          </button>
+        </div>
       </div>
 
       {error && (
