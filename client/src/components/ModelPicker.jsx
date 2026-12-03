@@ -87,12 +87,13 @@ export default function ModelPicker({ value, onChange }) {
       </div>
 
       {value && (
-        <p className={styles.chosen}>
+        <div className={styles.chosen}>
+          <span className={styles.chosenLabel}>Selected</span>
           <span className={styles.chosenValue}>{value}</span>
           <button type="button" className={styles.clear} onClick={() => onChange("")}>
             Change
           </button>
-        </p>
+        </div>
       )}
 
       {applied.length > 0 && (
