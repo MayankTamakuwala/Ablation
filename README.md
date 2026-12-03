@@ -164,8 +164,8 @@ produces the same database every time.
 Then start the two development processes, in two terminals:
 
 ```bash
-npm run dev                  # Express API on http://localhost:3000
-npm --prefix client run dev  # React client on http://localhost:5173
+npm run dev         # Express API on http://localhost:3000
+npm run dev:client  # React client on http://localhost:5173
 ```
 
 Open http://localhost:5173 and sign in.
@@ -173,20 +173,21 @@ Open http://localhost:5173 and sign in.
 Two processes is a development-only arrangement. Vite serves the client and proxies `/api`
 through to Express so the browser sees a single origin, which is what keeps the session
 cookie working. In production there is one origin for real and no proxy, which is why
-`client/vite.config.js` sets `changeOrigin: false`.
+`vite.config.js` sets `changeOrigin: false`.
 
 ### Scripts
 
-| Command                                     | What it does                                  |
-| ------------------------------------------- | --------------------------------------------- |
-| `npm run dev`                               | Express API on port 3000, reads `.env`        |
-| `npm --prefix client run dev`               | Vite dev server on port 5173                  |
-| `npm run seed`                              | Models, experiments and the demo account      |
-| `node --env-file=.env scripts/seed-runs.js` | Runs for the demo account                     |
-| `npm run build`                             | Install and build the client to `client/dist` |
-| `npm run lint`                              | ESLint across server, scripts and client      |
-| `npm run format`                            | Format everything with Prettier               |
-| `npm run format:check`                      | Check formatting without writing              |
+| Command                                     | What it does                             |
+| ------------------------------------------- | ---------------------------------------- |
+| `npm run dev`                               | Express API on port 3000, reads `.env`   |
+| `npm run dev:client`                        | Vite dev server on port 5173             |
+| `npm run seed`                              | Models, experiments and the demo account |
+| `node --env-file=.env scripts/seed-runs.js` | Runs for the demo account                |
+| `npm run build`                             | Build the client to `client/dist`        |
+| `npm run preview`                           | Serve the production build locally       |
+| `npm run lint`                              | ESLint across server, scripts and client |
+| `npm run format`                            | Format everything with Prettier          |
+| `npm run format:check`                      | Check formatting without writing         |
 
 Seed volumes are configurable through the environment: `SEED_MODELS` (default 1000),
 `SEED_EXPERIMENTS` (default 1040) and `SEED_RUNS` (default 1100).
@@ -198,7 +199,7 @@ The whole app is one Vercel project. There is no separate backend host.
 ```
 repository root
   ├── buildCommand: npm run build
-  │     └── npm --prefix client install && vite build
+  │     └── vite build
   │           └── client/dist  ──►  served as static files
   │
   └── api/index.js  ──►  wrapped into a serverless function at /api
