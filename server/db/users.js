@@ -31,7 +31,7 @@ export async function createUser({ username, displayName, passwordHash }) {
     createdAt: new Date(),
   };
 
- let result;
+  let result;
 
   try {
     result = await collection.insertOne(document);
