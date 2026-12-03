@@ -175,9 +175,21 @@ export default function ExperimentList() {
           </h2>
           <p className={styles.emptyBody}>
             {filtering
-              ? "Try a different status, or clear the search box."
+              ? "Try a different status, or clear the search box. If you came here to record something new, start it below."
               : "An experiment is a question you are trying to answer, plus the dataset and base model you are answering it with. Runs get logged against it once it exists."}
           </p>
+
+          {/* A search that returns nothing is the exact moment the usability
+              study caught: every participant typed into search when they meant
+              to create a record. Offering creation here turns a dead end into
+              the action they were already looking for. */}
+          <button
+            type="button"
+            className={styles.emptyAction}
+            onClick={() => setEditing("new")}
+          >
+            + New experiment
+          </button>
         </div>
       )}
 

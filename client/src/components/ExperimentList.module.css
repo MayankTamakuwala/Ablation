@@ -76,6 +76,11 @@
   max-width: 48ch;
 }
 
+.emptyAction {
+  composes: buttonPrimary from "../styles/controls.module.css";
+  margin-top: var(--space-6);
+}
+
 @media (max-width: 640px) {
   .searchGroup {
     flex-wrap: wrap;
