@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
 import RunRow from "./RunRow.jsx";
+import SortIndicator from "./SortIndicator.jsx";
 import runShape from "../lib/runShape.js";
 import styles from "./RunTable.module.css";
 
@@ -20,6 +21,14 @@ function ariaSort(active, order) {
     return "none";
   }
   return order === "asc" ? "ascending" : "descending";
+}
+
+// "none" marks a column that can be sorted but currently is not.
+function sortDirection(active, order) {
+  if (!active) {
+    return "none";
+  }
+  return order === "asc" ? "asc" : "desc";
 }
 
 export default function RunTable({ runs, sort, order, onSort, onEdit, onDelete }) {
@@ -47,13 +56,15 @@ export default function RunTable({ runs, sort, order, onSort, onEdit, onDelete }
                 >
                   <button
                     type="button"
-                    className={styles.sortButton}
+                    className={
+                      active
+                        ? `${styles.sortButton} ${styles.sortButtonActive}`
+                        : styles.sortButton
+                    }
                     onClick={() => onSort(column.key)}
                   >
                     {column.label}
-                    <span className={styles.arrow} aria-hidden="true">
-                      {active ? (order === "asc" ? "↑" : "↓") : ""}
-                    </span>
+                    <SortIndicator direction={sortDirection(active, order)} />
                   </button>
                 </th>
               );
