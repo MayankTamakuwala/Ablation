@@ -19,32 +19,40 @@ Mayank Tamakuwala and Varshith Sai Pothula
 Built for [CS 5610 Web Development](https://northeastern.instructure.com/courses/261032),
 Khoury College, Northeastern University, Fall 2026.
 
-### Code freeze
+### Where Project 3 ends and Project 4 begins
 
-**The application code was frozen on November 15, 2026.** These are the last code commits
-from each of us, and nothing in the application has changed since:
+Both projects live on `main` in this one repository. Project 4 continues the Project 3
+codebase rather than sitting on its own branch, so the dividing line is here rather than
+left to be worked out from dates:
 
-| Author               | Last code commit                         | Eastern                           | Pacific                          |
-| -------------------- | ---------------------------------------- | --------------------------------- | -------------------------------- |
-| Mayank Tamakuwala    | `3482adf` link preview image and favicon | November 15, 2026 at 12:00 AM EST | November 14, 2026 at 9:00 PM PST |
-| Varshith Sai Pothula | `78823c9` runs collection and run table  | November 14, 2026 at 11:30 PM EST | November 14, 2026 at 8:30 PM PST |
+| | Commit |
+| --- | --- |
+| Last Project 3 commit | `a2101fd` format the merged peer review fixes |
+| First Project 4 commit | `33cbad4` single package.json for the server and client |
 
-Any commit dated after those two touches `README.md` and nothing else. Those later commits
-add the deployed URL, the demo video link, the slides link and the deployment notes below,
-all of which only existed once the project was finished and could not have been written
-before the freeze. No source file, configuration file or dependency changed.
-
-That is checkable rather than a claim to take on trust. This lists every commit that
-touched anything other than the README, most recent first:
+`33cbad4` is the direct child of `a2101fd`, so the split is exact and nothing sits between
+them. The project exactly as it stood at the end of Project 3:
 
 ```bash
-git log --oneline -- . ':(exclude)README.md'
+git checkout a2101fd
 ```
 
-The newest entry it returns is `3482adf`, dated November 15, 2026 at 12:00 AM EST.
+Everything Project 4 added, most recent first:
 
-The times above are for the named commits. Eastern is EST rather than EDT on these dates,
-since daylight saving ended on November 1.
+```bash
+git log --oneline 33cbad4~1..main
+```
+
+**Why the boundary is not the Project 3 deadline.** Application code for the Project 3
+submission froze at `3482adf` on November 15, 2026, and `58935e9` two days later changed
+only the README. The four commits after those are fixes contributed by a peer reviewer
+during the Project 3 peer review round. They were written on November 23 and merged on
+December 3, so they are Project 3 work that arrived after the deadline. That is why the
+boundary is `a2101fd` and not `3482adf`.
+
+Read the hashes rather than the timestamps. Several Project 4 commits were rebased before
+merging, which left some author dates earlier than the dates of the commits they are built
+on: `33cbad4` is authored 15:00 but committed 15:32, after its own parent.
 
 ## Objective
 
@@ -433,6 +441,46 @@ out the sign in screen renders for whatever the path happens to be, and the path
 untouched, so signing in drops you on the page you originally asked for. There is no
 "redirect back to where you came from" bookkeeping anywhere, because the URL never stopped
 being the thing that was asked for.
+
+## Usability study
+
+Three participants ran the application in moderated sessions on December 2, 2026, each
+working through five scored tasks and a post-test questionnaire. The sessions produced
+sixteen issues, prioritised with MoSCoW.
+
+The full report is in **[docs/USABILITY-STUDY.md](docs/USABILITY-STUDY.md)**: the protocol,
+the verbatim task scripts, per-participant notes, the scored results and all sixteen issues
+with the change each one calls for.
+
+That copy is anonymized. Participants appear only as P1, P2 and P3, and the session
+recordings are not in this repository: they show faces and names, so they were submitted
+privately for grading instead.
+
+### What the study changed
+
+| # | Issue | Priority | Shipped |
+| --- | --- | --- | --- |
+| 1 | Creating an experiment is not discoverable | Must | Yes, [#6](../../issues/6) |
+| 2 | Sortable columns have no resting affordance | Must | Yes, [#7](../../issues/7) |
+| 3 | The model picker does not confirm a selection | Must | Yes, [#8](../../issues/8) |
+| 4 | No URL routing, Back leaves the application | Should | Yes, [#17](../../issues/17) |
+| 5 | Changing status requires the full edit form | Should | [#18](../../issues/18) |
+| 6 | Pagination sits below the fold | Should | [#19](../../issues/19) |
+| 7 | No grouping except by status | Should | [#21](../../issues/21) |
+| 8 | Alignment and spacing on the runs filter toggle | Should | Yes, [#11](../../issues/11) |
+| 9 | Reproduced and not reproduced look alike | Should | [#20](../../issues/20) |
+| 10 | Getting in takes more work than it should | Could | [#28](../../issues/28) |
+| 11 | Search does not tolerate imperfect recall | Could | [#29](../../issues/29) |
+| 12 | Users prefer abandoning to deleting | Could | |
+| 13 | No guidance on a good title or question | Could | [#30](../../issues/30) |
+| 14 | Concluded experiments offer meaningless edits | Could | [#31](../../issues/31) |
+| 15 | No loading state on filter changes | Could | [#32](../../issues/32) |
+| 16 | No visualisation of run metrics | Would | [#33](../../issues/33) |
+
+Every **Must** shipped. Two further pieces of work came out of the study indirectly rather
+than from a single numbered issue: the keyboard and screen reader audit
+([#9](../../issues/9), [#10](../../issues/10)) and the shared control palette
+([#12](../../issues/12)), both described under Accessibility below.
 
 ## Accessibility
 
