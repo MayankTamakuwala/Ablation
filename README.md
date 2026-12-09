@@ -76,16 +76,24 @@ axios, no CORS middleware, no template engines.
 
 ## Screenshots
 
-The experiment list, signed in as the demo account. The chips across the top are per status
+The experiment list, signed in as the demo account. Create sits first and at the left,
+with search beside it and the status chips on the row beneath. The chips carry per status
 counts that stay accurate while you search, and the list pages through 1,040 seeded records
-twenty at a time.
+twenty at a time. Status is a control in the row, so moving an experiment from planned to
+running never opens the form.
 
-![The experiment list showing status filter chips, a search box and five experiments](docs/screenshot.png)
+![The experiment list: a New experiment button and a search box, status filter chips carrying counts, and experiment cards each with a status dropdown](docs/screenshot.png)
+
+The runs table. Reproduced is the second column so it reads down the page at a glance, and
+every sortable column shows a neutral indicator before anything is sorted rather than
+waiting for a hover.
+
+![The runs table showing 1,100 runs with a Reproduced column of Yes and No, sort indicators on every numeric column, and Edit and Delete on each row](docs/screenshot-runs.png)
 
 Creating an experiment. The base model field searches the seeded catalog and shows each
 model's task and download count, so you pick an identifier rather than typing one.
 
-![The new experiment form with the model picker open on a search for bert](docs/screenshot-form.png)
+![The new experiment form with the model picker open on a search for bert, listing matching models with their task and download count](docs/screenshot-form.png)
 
 ## What it does
 
@@ -219,16 +227,26 @@ cookie working. In production there is one origin for real and no proxy, which i
 | ------------------------------------------- | ---------------------------------------- |
 | `npm run dev`                               | Express API on port 3000, reads `.env`   |
 | `npm run dev:client`                        | Vite dev server on port 5173             |
+| `npm start`                                 | Express API without reading `.env`       |
 | `npm run seed`                              | Models, experiments and the demo account |
 | `node --env-file=.env scripts/seed-runs.js` | Runs for the demo account                |
+| `npm run backfill:runs`                     | Attach pre-Project 4 runs to experiments |
 | `npm run build`                             | Build the client to `client/dist`        |
 | `npm run preview`                           | Serve the production build locally       |
 | `npm run lint`                              | ESLint across server, scripts and client |
+| `npm run lint:fix`                          | ESLint with autofixes applied            |
 | `npm run format`                            | Format everything with Prettier          |
 | `npm run format:check`                      | Check formatting without writing         |
 
 Seed volumes are configurable through the environment: `SEED_MODELS` (default 1000),
 `SEED_EXPERIMENTS` (default 1040) and `SEED_RUNS` (default 1100).
+
+`backfill:runs` is only needed against a database that predates Project 4, where runs carry
+a typed `experimentLabel` and no `experimentId`. It matches each run's label against the
+titles of that account's experiments and reports before it writes anything. Pass `--apply`
+to commit the change. It never guesses: a label matching no experiment and a label matching
+more than one are both reported and left alone, so running it twice is safe and running it
+on an already migrated database does nothing.
 
 ## Deployment
 
@@ -391,6 +409,7 @@ server/
 scripts/
   seed.js                   Hugging Face models, experiments, demo account
   seed-runs.js              Synthetic runs
+  backfill-run-experiments.js  Attaches legacy runs to experiments by title
 client/
   index.html                Single page shell, link preview tags
   public/og.png             1200x630 link preview image, served at /og.png
@@ -401,7 +420,7 @@ client/
   src/hooks/useRuns.js      Run loading, filtering and sorting state
   src/components/           One component per file, each with its own CSS module
   src/styles/               Design tokens, resets, shared control styles
-docs/                       Design document and screenshots
+docs/                       Design document, usability study and screenshots
 wireframe/                  The wireframes the design document is built on
 ```
 
@@ -445,6 +464,14 @@ account making the request, or the write is rejected. Validation checks the shap
 proves it exists, and the route is also what copies the current title onto the run.
 
 ## A few notes on how it is built
+
+**Every component declares its props.** Sixteen of the nineteen `.jsx` files assign
+`propTypes`. The three that do not, `ExperimentList`, `RunsPage` and `main.jsx`, define no
+component that takes any: the first two are route elements and the third is the entry
+point. Each carries a comment at the export saying so, so a reader never has to work out
+whether a declaration was forgotten or was never needed. `App` is in the sixteen because
+of the local `Section` helper it defines; `App` itself takes no props either, and says so
+the same way.
 
 **Sessions live in Mongo, not in memory.** The app is deployed as a serverless function,
 and two requests are not guaranteed to reach the same instance, so an in-memory session
@@ -519,26 +546,60 @@ reader audit ([#9](../../issues/9), [#10](../../issues/10)), the shared control 
 ([#12](../../issues/12)), and attaching runs to experiments by id, which no participant
 raised and which is described under Experiments below.
 
-## Accessibility
+## Design
 
-Every colour in `client/src/styles/tokens.css` was measured before any component was
-written, and the ratio is recorded next to it in the file.
+### Hierarchy, and what the eye reaches first
 
-- Body text is `#14181f` on `#fbfaf8`, which is 17.06:1. Muted text is 5.75:1. Both clear
-  the WCAG AA threshold of 4.5:1 for normal text.
-- Control boundaries use a separate token. The decorative hairline `#e3e0d8` is 1.26:1,
-  which would have failed the 3:1 non-text contrast rule if it had been used on inputs, so
-  `--line-control` at 3.53:1 exists for every control border.
-- The four status colours were chosen to clear 4.5:1 on white individually, so the status
-  is never carried by hue alone and is also spelled out in text.
-- Focus rings are `2px solid` the accent colour with a `2px` offset. The offset is what
-  keeps the ring visible against a filled accent button.
-- The delete confirmation is a native `<dialog>` with `showModal()`, so focus trapping, the
-  backdrop, background inertness and Escape are browser behaviour rather than
-  reimplementations.
-- Every control is a real `<button>`, `<input>`, `<select>` or `<form>`. There are no
-  clickable `div` elements anywhere in the client.
-- Animation is guarded by `prefers-reduced-motion`.
+Both list screens read in the same order, top left first: the one action you came to
+perform, then the way to find a record that already exists, then the way to narrow the
+list, then the records.
+
+| Order | Experiments                       | Runs                       |
+| ----- | --------------------------------- | -------------------------- |
+| 1     | `+ New experiment`, filled accent | `+ Log run`, filled accent |
+| 2     | Search                            | Search                     |
+| 3     | Status chips                      | Reproduced chips           |
+| 4     | The list                          | The table                  |
+
+That is also the DOM order, so the tab sequence and the visual sequence are the same
+sequence rather than two orders that happen to agree.
+
+It did not start that way. Through Project 3 both toolbars ran filter, then search, then
+the primary action, which put the one filled button on the screen at the far right, last in
+reading order and last in the tab order. The two screens also disagreed with each other, so
+the button moved when you switched sections. The create button and the search box stay
+adjacent through the change, because the study found all three participants typing into
+search when they meant to create.
+
+One salient element per screen is the rule the palette already enforces: the filled accent
+button is the only filled accent thing on the page, so there is nothing for it to compete
+with.
+
+### Spacing, and making the table fit
+
+Every margin, gap and padding value comes from a four pixel scale declared in
+`tokens.css`, and nothing uses a value off it. Every control that can share a row is at
+least `--control-height`, 44px, which is what lets a button, an input and a filter chip
+line up on one edge instead of each sitting at its own height.
+
+The runs table did not fit. Eleven columns of figures needed 1,412px inside a container
+capped at 1,006px, so it overflowed by 406px at **every** window width: widening the
+browser did nothing, because the cap was a max-width and not the window. Loss, the
+duration and both row actions sat off the right edge behind a horizontal scrollbar that
+nothing advertised. Four changes fixed it:
+
+- The runs route gets a wider container than the rest of the app, 1,360px. A reading
+  measure is for prose, and a table is not prose.
+- Cell padding is one step tighter horizontally than vertically, because eleven columns
+  multiply every horizontal value by eleven.
+- `Duration (min)`, the widest header, became `Minutes`.
+- Run titles break anywhere, like the model identifiers below them already did. A single
+  experiment named after a Hugging Face model was setting the width of the whole table.
+
+It now fits with nothing cut off at 1440px and at 1280px. Below that it still scrolls,
+because eleven columns genuinely do not fit a narrow window, so the scroll container
+carries a gradient at whichever edge has more content behind it. That cue is the part that
+was missing before, not the scrolling.
 
 ### Why this palette
 
@@ -594,10 +655,33 @@ now asks for 600 alone.
 (`system-ui`, `ui-monospace`) and the Google Fonts link is `display=swap`, so text paints
 immediately in the fallback instead of sitting invisible while a font loads.
 
+## Accessibility
+
+Every colour in `client/src/styles/tokens.css` was measured before any component was
+written, and the ratio is recorded next to it in the file.
+
+- Body text is `#14181f` on `#fbfaf8`, which is 17.06:1. Muted text is 5.75:1. Both clear
+  the WCAG AA threshold of 4.5:1 for normal text.
+- Control boundaries use a separate token. The decorative hairline `#e3e0d8` is 1.26:1,
+  which would have failed the 3:1 non-text contrast rule if it had been used on inputs, so
+  `--line-control` at 3.53:1 exists for every control border.
+- The four status colours were chosen to clear 4.5:1 on white individually, so the status
+  is never carried by hue alone and is also spelled out in text.
+- Focus rings are `2px solid` the accent colour with a `2px` offset. The offset is what
+  keeps the ring visible against a filled accent button.
+- The delete confirmation is a native `<dialog>` with `showModal()`, so focus trapping, the
+  backdrop, background inertness and Escape are browser behaviour rather than
+  reimplementations.
+- Every control is a real `<button>`, `<input>`, `<select>` or `<form>`. There are no
+  clickable `div` elements anywhere in the client.
+- Animation is guarded by `prefers-reduced-motion`.
+
 ### Audit results
 
 Audited on 8 December 2026 with axe-core 4.14.1 and Lighthouse 13.7.0, driven over the
-Chrome DevTools Protocol.
+Chrome DevTools Protocol, and axe re-run on 9 December against the reordered toolbars and
+the widened runs table. Both passes were run against the production build rather than the
+dev server, since the two have produced different bundles here before.
 
 | State                           | axe violations |
 | ------------------------------- | -------------- |
@@ -642,12 +726,17 @@ justify.
 The professor asked that each student write the full stack for their own stories rather
 than splitting the work into a frontend half and a backend half. We did it that way.
 
-|                      | Collection    | Server                                                                                            | Client                                                                                                                                       |
-| -------------------- | ------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mayank Tamakuwala    | `experiments` | `db/experiments.js`, `routes/experiments.js`, `validate.js`, auth and sessions, `scripts/seed.js` | `ExperimentList`, `ExperimentRow`, `ExperimentForm`, `ModelPicker`, `StatusFilter`, `Pagination`, `ConfirmDialog`, `SignInForm`, `AppHeader` |
-| Varshith Sai Pothula | `runs`        | `db/runs.js`, `routes/runs.js`, `validate-runs.js`, `scripts/seed-runs.js`                        | `RunsPage`, `RunTable`, `RunRow`, `RunForm`, `ReproducedFilter`, `ConfirmDeleteDialog`, `useRuns`                                            |
+|                      | Collection    | Server                                                                                            | Client                                                                                                                                                                            |
+| -------------------- | ------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mayank Tamakuwala    | `experiments` | `db/experiments.js`, `routes/experiments.js`, `validate.js`, auth and sessions, `scripts/seed.js` | `ExperimentList`, `ExperimentRow`, `ExperimentForm`, `ModelPicker`, `ExperimentPicker`, `StatusFilter`, `Pagination`, `ConfirmDialog`, `SortIndicator`, `SignInForm`, `AppHeader` |
+| Varshith Sai Pothula | `runs`        | `db/runs.js`, `routes/runs.js`, `validate-runs.js`, `scripts/seed-runs.js`                        | `RunsPage`, `RunTable`, `RunRow`, `RunForm`, `ReproducedFilter`, `ConfirmDeleteDialog`, `useRuns`                                                                                 |
 
 The model catalog is shared reference data that both halves read and neither writes.
+
+That split held cleanly through Project 3. Project 4's design, accessibility and usability
+work does not respect it, because the problems the study found do not: the sort affordance
+and the experiment picker are listed above under the person who wrote them, but they live
+in the runs half. `git log --follow <file>` is the authority on any individual file.
 
 ## Known limitations
 
@@ -657,6 +746,9 @@ The model catalog is shared reference data that both halves read and neither wri
 - **There is one shared demo account.** That is deliberate for a project a grader will open
   without registering, but it means anyone signed in as `demo` can edit the same records.
 - **No password reset and no email.** Accounts are username and password only.
+- **The runs table scrolls sideways below about 1280px.** Eleven columns of figures do not
+  fit a narrow window. The scroll container shows a gradient at whichever edge has content
+  behind it, but a column is still a scroll away rather than on screen.
 - **The two seed scripts are separate, and the order is now load bearing.** `npm run seed`
   does not populate runs, and the runs script has to be run on its own. It can no longer
   invent an experiment name to attach a run to, so against an account with no experiments it

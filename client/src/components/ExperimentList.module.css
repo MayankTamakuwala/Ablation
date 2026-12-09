@@ -3,25 +3,23 @@
   flex-shrink: 0;
 }
 
-/* Keeps the search box and the create button together as one unit, so that
-   when the row wraps they move to the next line side by side. The minimum
-   width is deliberately larger than the space left beside the status chips,
-   so the pair takes its own full width row rather than squeezing the search
-   box until its placeholder truncates. */
-.searchGroup {
+/* Two rows rather than one wrapping row. The create button and the search box
+   own the first row, the status chips the second. As one row the three groups
+   competed for the same horizontal space and the wrap point decided which of
+   them ended up where, so the primary action landed in a different place
+   depending on the window width. */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.actionRow {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  flex: 1;
-  min-width: 480px;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
 }
 
 .search {
@@ -74,9 +72,8 @@
 }
 
 @media (max-width: 640px) {
-  .searchGroup {
+  .actionRow {
     flex-wrap: wrap;
-    min-width: 0;
   }
 
   .search {

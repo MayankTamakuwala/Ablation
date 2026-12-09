@@ -26,6 +26,8 @@ Section.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
+// No propTypes: App takes no props. It is mounted by main.jsx as the root of
+// the tree and reads everything it needs from the session and the router.
 export default function App() {
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -80,8 +82,15 @@ export default function App() {
 
   // The session check runs before anything renders, otherwise a signed in
   // visitor sees the sign in screen flash before being replaced.
+  // The landmark matters even for a message that is on screen for a moment.
+  // A bare <p> here would put the only content on the page outside any
+  // landmark, which is the same defect the sign in screen had before #9.
   if (checkingSession) {
-    return <p className={styles.loading}>Loading...</p>;
+    return (
+      <main className={styles.loading}>
+        <p role="status">Loading...</p>
+      </main>
+    );
   }
 
   // Signed out, every path shows the sign in screen and the URL is left alone.
@@ -95,7 +104,11 @@ export default function App() {
     <div className={styles.page}>
       <AppHeader user={user} onSignOut={handleSignOut} />
 
-      <main className={styles.main}>
+      <main
+        className={
+          styles.main + (location.pathname === "/runs" ? " " + styles.mainWide : "")
+        }
+      >
         <Routes>
           <Route
             path="/experiments"

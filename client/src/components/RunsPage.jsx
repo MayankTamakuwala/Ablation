@@ -8,6 +8,8 @@ import useRuns from "../hooks/useRuns.js";
 import { request } from "../lib/api.js";
 import styles from "./RunsPage.module.css";
 
+// No propTypes: RunsPage takes no props. It is a route element, so its inputs
+// are the session cookie and the useRuns hook, not anything a parent passes.
 export default function RunsPage() {
   const runs = useRuns();
   const { page } = runs;
@@ -63,33 +65,40 @@ export default function RunsPage() {
   return (
     <>
       <div className={styles.controls}>
+        {/* Same order as the experiments page: the primary action first and at
+            the left, then search, then the filter, then the table. The two
+            screens had the opposite order from each other on this row, which
+            meant the button you were looking for moved when you switched
+            sections. */}
+        <div className={styles.actionRow}>
+          {!formOpen && (
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={() => setEditor({ run: null })}
+            >
+              + Log run
+            </button>
+          )}
+
+          <label className="visuallyHidden" htmlFor={searchId}>
+            Search runs
+          </label>
+          <input
+            className={styles.search}
+            id={searchId}
+            type="search"
+            placeholder="Search label or base model"
+            value={runs.search}
+            onChange={(event) => runs.setSearch(event.target.value)}
+          />
+        </div>
+
         <ReproducedFilter
           value={runs.reproduced}
           counts={page.counts}
           onChange={runs.setReproduced}
         />
-
-        <label className="visuallyHidden" htmlFor={searchId}>
-          Search runs
-        </label>
-        <input
-          className={styles.search}
-          id={searchId}
-          type="search"
-          placeholder="Search label or base model"
-          value={runs.search}
-          onChange={(event) => runs.setSearch(event.target.value)}
-        />
-
-        {!formOpen && (
-          <button
-            type="button"
-            className={styles.primary}
-            onClick={() => setEditor({ run: null })}
-          >
-            + Log run
-          </button>
-        )}
       </div>
 
       {formOpen && (

@@ -1,6 +1,9 @@
+/* The horizontal padding is one step tighter than the vertical. Eleven
+   columns multiply every horizontal value by eleven, and the gap between a
+   figure and its neighbour is already carried by the column alignment. */
 .row > th,
 .row > td {
-  padding: var(--space-3) var(--space-3);
+  padding: var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
   text-align: left;
@@ -8,13 +11,17 @@
 }
 
 .run {
-  min-width: 220px;
+  min-width: 180px;
 }
 
+/* Model ids run long and have no spaces to break on, so an experiment titled
+   after one would otherwise set the width of the whole table. The identifier
+   below already breaks anywhere; the title has to as well. */
 .label {
   display: block;
   font-weight: 500;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .model {
@@ -70,12 +77,12 @@
 .edit {
   composes: buttonQuiet from "../styles/controls.module.css";
   font-size: var(--text-secondary);
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
 }
 
 .delete {
   composes: buttonDanger from "../styles/controls.module.css";
   font-size: var(--text-secondary);
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   margin-left: var(--space-2);
 }

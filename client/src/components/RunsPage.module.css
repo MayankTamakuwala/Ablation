@@ -1,9 +1,18 @@
+/* Two rows, matching the experiments page: action and search, then the
+   filter. See the note in ExperimentList.module.css for why this is not one
+   wrapping row. */
 .controls {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.actionRow {
+  display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
 }
 
 /* The search box and the two buttons are the shared primitives. They used to
@@ -11,7 +20,8 @@
    different height from the same row on the experiments page. */
 .search {
   composes: input from "../styles/controls.module.css";
-  flex: 1 1 240px;
+  flex: 1;
+  min-width: 0;
   font-size: var(--text-secondary);
   /* A search box sits on the page rather than inside a card, so it keeps the
      brighter surface to separate it from the paper behind it. */
@@ -61,7 +71,17 @@
 }
 
 @media (max-width: 640px) {
-  .controls > .primary {
+  .actionRow {
+    flex-wrap: wrap;
+  }
+
+  /* Scoped to the toolbar on purpose. The same class is used by the button in
+     the empty state, which is centred in its own card and must not stretch. */
+  .actionRow > .primary {
+    width: 100%;
+  }
+
+  .search {
     width: 100%;
   }
 }
