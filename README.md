@@ -557,8 +557,42 @@ a decision on, so the palette is built to keep colour out of the way of the data
 - The four experiment statuses have their own colours, but the status is always written out
   as text as well. Hue is a second channel, never the only one, so the list still reads under
   colour blindness and in forced-colours mode.
-- Numbers are set in IBM Plex Mono so digits align in a column and magnitudes can be compared
-  down the page rather than read one at a time.
+
+### Typography
+
+Three families, each with one job, none of them a browser default.
+
+| Family            | Token            | Where it is used                                     |
+| ----------------- | ---------------- | ---------------------------------------------------- |
+| Space Grotesk 600 | `--font-heading` | The wordmark, every `h1` and `h2`, the sign in title |
+| Inter 400/500     | `--font-body`    | Body text and every control                          |
+| IBM Plex Mono 400 | `--font-mono`    | Figures and model identifiers                        |
+
+**Why this pairing.** Inter was drawn for user interfaces at small sizes, with open
+apertures and a tall x-height, which is what keeps a dense table legible. Space Grotesk is a
+geometric grotesque with much more character in its letterforms: the single storey `a`, the
+flat-sided `G`. Setting headings in it means a heading reads as a heading from its shape
+rather than only from being larger, so the type scale can stay narrow. Those two carry
+contrast without clashing, because neither is a serif and both are built on the same
+rectangular skeleton.
+
+**Why a third face for numbers.** Every figure in the runs table (learning rate, batch size,
+epochs, seed, accuracy, loss, duration) is monospaced and right aligned, so a column of
+accuracies lines up on the decimal point and reads as magnitudes rather than as eight
+unrelated strings. Model identifiers like `distilbert-base-uncased` get the same face for a
+different reason: in a monospace, a misread character in an identifier you are about to copy
+is much harder to make.
+
+**The scale is five sizes**, declared as tokens in `client/src/styles/tokens.css` and used
+nowhere else: `2rem` for the page title, `1.25rem` for section headings, `1rem` for body,
+`0.9375rem` for secondary text and table figures, `0.8125rem` for captions. Weights are just
+as restricted: four across the three families, and writing this section is what found the
+fifth. Space Grotesk 500 was being downloaded and never set on anything, so the font request
+now asks for 600 alone.
+
+**Nothing depends on the fonts arriving.** Each stack ends in a system fallback
+(`system-ui`, `ui-monospace`) and the Google Fonts link is `display=swap`, so text paints
+immediately in the fallback instead of sitting invisible while a font loads.
 
 ### Audit results
 
