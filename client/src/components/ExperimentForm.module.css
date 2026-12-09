@@ -31,12 +31,35 @@
   composes: label from "../styles/controls.module.css";
 }
 
+/* Sits between the label and the control, so it is read in that order and is
+   still on screen once typing starts. Placeholder text is the usual place for
+   this and it is the wrong one: it vanishes at the first keystroke. */
+.hint {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+  max-width: 68ch;
+}
+
 .input {
   composes: input from "../styles/controls.module.css";
 }
 
 .textarea {
   composes: textarea from "../styles/controls.module.css";
+}
+
+/* Advisory, not an error, so it does not borrow the danger colour. The left
+   rule is what separates it from ordinary body text without a filled panel
+   competing with the fields around it. */
+.notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--accent);
+  background: var(--paper);
+  font-size: var(--text-secondary);
+  color: var(--ink);
+  max-width: 72ch;
 }
 
 .pair {

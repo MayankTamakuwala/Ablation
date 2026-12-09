@@ -1,0 +1,14 @@
+/* The box is reserved whether or not there is anything to say in it, so the
+   field below does not jump down the first time the count appears. */
+.count {
+  min-height: 1.25rem;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+  text-align: right;
+}
+
+.full {
+  composes: count;
+  color: var(--danger);
+}
