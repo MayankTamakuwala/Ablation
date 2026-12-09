@@ -211,14 +211,21 @@ repository root
 {
   "buildCommand": "npm run build",
   "outputDirectory": "client/dist",
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }]
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }
 ```
 
-The rewrite sends every `/api/*` path to the one function, and Express routes it internally
-from there. Everything else falls through to the static files. Both come from the same
-domain, which is why there is no cross origin request anywhere and the app needs no CORS
-middleware at all.
+The first rewrite sends every `/api/*` path to the one function, and Express routes it
+internally from there. Both come from the same domain, which is why there is no cross origin
+request anywhere and the app needs no CORS middleware at all.
+
+The second is the single page app fallback, and the order matters. Every path that is not
+under `/api` returns `index.html` so the router can read it, which is what makes a direct hit
+on `/runs` work instead of returning the platform's 404. The negative lookahead is what keeps
+it from swallowing the API.
 
 `api/index.js` exports the Express app without ever calling `listen()`. `server/local.js`
 is the file that calls `listen()`, and it only runs in development. Nothing starts a
@@ -391,9 +398,13 @@ length and accepts the string, and the model picker in the form is what steers y
 real identifier. The stricter rule is the better one, and matching them up is a small
 change rather than a redesign.
 
-**The client has no router.** The header switches between the two sections with state, and
-the app is a single page in the literal sense. That is also why a deep link cannot break:
-there are no deep links.
+**Routing is React Router, and signing in does not lose your place.** `/experiments` and
+`/runs` are real routes, so the browser's back and forward move between sections instead of
+leaving the app, and either section can be bookmarked or opened in a new tab. While signed
+out the sign in screen renders for whatever the path happens to be, and the path is left
+untouched, so signing in drops you on the page you originally asked for. There is no
+"redirect back to where you came from" bookkeeping anywhere, because the URL never stopped
+being the thing that was asked for.
 
 ## Accessibility
 

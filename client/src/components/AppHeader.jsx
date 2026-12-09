@@ -1,37 +1,33 @@
 import PropTypes from "prop-types";
+import { NavLink } from "react-router-dom";
 import styles from "./AppHeader.module.css";
 
 const SECTIONS = [
-  { id: "experiments", label: "Experiments" },
-  { id: "runs", label: "Runs" },
+  { to: "/experiments", label: "Experiments" },
+  { to: "/runs", label: "Runs" },
 ];
 
-export default function AppHeader({ user, view, onNavigate, onSignOut }) {
+export default function AppHeader({ user, onSignOut }) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
         <span className={styles.brand}>Ablation</span>
 
+        {/* Real links, so the section can be opened in a new tab, copied, or
+            reached with the browser's own back and forward. NavLink supplies
+            the active state that the view prop used to carry. */}
         <nav className={styles.nav} aria-label="Sections">
-          {SECTIONS.map((section) => {
-            const current = section.id === view;
-
-            return (
-              <button
-                key={section.id}
-                type="button"
-                className={
-                  styles.navButton +
-                  " " +
-                  (current ? styles.navItem : styles.navItemMuted)
-                }
-                aria-current={current ? "page" : undefined}
-                onClick={() => onNavigate(section.id)}
-              >
-                {section.label}
-              </button>
-            );
-          })}
+          {SECTIONS.map((section) => (
+            <NavLink
+              key={section.to}
+              to={section.to}
+              className={({ isActive }) =>
+                styles.navButton + " " + (isActive ? styles.navItem : styles.navItemMuted)
+              }
+            >
+              {section.label}
+            </NavLink>
+          ))}
         </nav>
 
         <span className={styles.spacer} />
@@ -50,7 +46,5 @@ AppHeader.propTypes = {
     username: PropTypes.string.isRequired,
     displayName: PropTypes.string,
   }).isRequired,
-  view: PropTypes.oneOf(["experiments", "runs"]).isRequired,
-  onNavigate: PropTypes.func.isRequired,
   onSignOut: PropTypes.func.isRequired,
 };

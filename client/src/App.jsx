@@ -1,17 +1,43 @@
 import { useCallback, useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import AppHeader from "./components/AppHeader.jsx";
 import ExperimentList from "./components/ExperimentList.jsx";
 import RunsPage from "./components/RunsPage.jsx";
 import SignInForm from "./components/SignInForm.jsx";
+import PropTypes from "prop-types";
 import { request } from "./lib/api.js";
 import styles from "./App.module.css";
 
-const TITLES = { experiments: "Experiments", runs: "Runs" };
+const TITLES = { "/experiments": "Experiments", "/runs": "Runs" };
+
+// One heading per route, so the h1 still names the section the way it did when
+// the view was state rather than a URL.
+function Section({ title, children }) {
+  return (
+    <>
+      <h1 className={styles.title}>{title}</h1>
+      {children}
+    </>
+  );
+}
+
+Section.propTypes = {
+  title: PropTypes.string.isRequired,
+  children: PropTypes.node.isRequired,
+};
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [view, setView] = useState("experiments");
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // The tab title follows the route, so a bookmark or a restored tab is
+  // identifiable before it has loaded.
+  useEffect(() => {
+    const name = TITLES[location.pathname];
+    document.title = name ? name + " | Ablation" : "Ablation";
+  }, [location.pathname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,9 +74,9 @@ export default function App() {
       await request("/api/auth/logout", { method: "POST" });
     } finally {
       setUser(null);
-      setView("experiments");
+      navigate("/experiments", { replace: true });
     }
-  }, []);
+  }, [navigate]);
 
   // The session check runs before anything renders, otherwise a signed in
   // visitor sees the sign in screen flash before being replaced.
@@ -58,17 +84,38 @@ export default function App() {
     return <p className={styles.loading}>Loading...</p>;
   }
 
+  // Signed out, every path shows the sign in screen and the URL is left alone.
+  // Signing in therefore drops the visitor on the page they originally asked
+  // for, with no redirect bookkeeping to get wrong.
   if (!user) {
     return <SignInForm onSignedIn={setUser} />;
   }
 
   return (
     <div className={styles.page}>
-      <AppHeader user={user} view={view} onNavigate={setView} onSignOut={handleSignOut} />
+      <AppHeader user={user} onSignOut={handleSignOut} />
 
       <main className={styles.main}>
-        <h1 className={styles.title}>{TITLES[view]}</h1>
-        {view === "runs" ? <RunsPage /> : <ExperimentList />}
+        <Routes>
+          <Route
+            path="/experiments"
+            element={
+              <Section title="Experiments">
+                <ExperimentList />
+              </Section>
+            }
+          />
+          <Route
+            path="/runs"
+            element={
+              <Section title="Runs">
+                <RunsPage />
+              </Section>
+            }
+          />
+          {/* Anything else, including "/", lands on the experiments list. */}
+          <Route path="*" element={<Navigate to="/experiments" replace />} />
+        </Routes>
       </main>
     </div>
   );
