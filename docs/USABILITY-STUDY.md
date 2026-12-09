@@ -6,13 +6,13 @@ Northeastern University, Khoury College of Computer Sciences, Fall 2026
 **Author:** Mayank Tamakuwala
 **Date:** 2026-12-02
 
-| | |
-| --- | --- |
-| Application under test | https://ablation-nerf.vercel.app/ |
-| Repository | https://github.com/MayankTamakuwala/Ablation |
-| Participants | 3 |
-| Sessions conducted | 2026-12-02, moderated think-aloud over Zoom |
-| Method | 5 scored task steps per participant, plus a post-test questionnaire |
+|                        |                                                                     |
+| ---------------------- | ------------------------------------------------------------------- |
+| Application under test | https://ablation-nerf.vercel.app/                                   |
+| Repository             | https://github.com/MayankTamakuwala/Ablation                        |
+| Participants           | 3                                                                   |
+| Sessions conducted     | 2026-12-02, moderated think-aloud over Zoom                         |
+| Method                 | 5 scored task steps per participant, plus a post-test questionnaire |
 
 **This copy is anonymized and holds no recordings.** Participants are identified only as
 P1, P2 and P3, and the session recordings are deliberately not linked here. The recordings
@@ -42,12 +42,12 @@ The application has two sections, Experiments and Runs, reachable from the heade
 Four personas drive the design. They are described in full in the Project 3 design
 document; summarised here with the behaviour each one tests.
 
-| Persona | Role | What they need from the tool |
-| --- | --- | --- |
-| Priya Raghunathan, 25 | Second year master's student writing a thesis | Log a finished run in under a minute. Depends most on the seed field, because her real question is whether the gap between two numbers is bigger than the gap between two seeds of the same configuration |
-| Marcus Oyelaran, 26 | First year PhD inheriting a previous student's work | Writes into notes and status rather than metrics. Doing archaeology: one experiment per reconstructed thread, most marked abandoned with a sentence saying why |
-| Dr. Wen Chen, 44 | Associate professor running a lab of six | Scans status across everything before one on ones. Needs to filter to running and search by dataset in under two minutes |
-| Sam Whitfield, 22 | Senior in a first machine learning course | Has never tracked an experiment. Needs the tool to make him write the question down before he runs anything |
+| Persona               | Role                                                | What they need from the tool                                                                                                                                                                              |
+| --------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Priya Raghunathan, 25 | Second year master's student writing a thesis       | Log a finished run in under a minute. Depends most on the seed field, because her real question is whether the gap between two numbers is bigger than the gap between two seeds of the same configuration |
+| Marcus Oyelaran, 26   | First year PhD inheriting a previous student's work | Writes into notes and status rather than metrics. Doing archaeology: one experiment per reconstructed thread, most marked abandoned with a sentence saying why                                            |
+| Dr. Wen Chen, 44      | Associate professor running a lab of six            | Scans status across everything before one on ones. Needs to filter to running and search by dataset in under two minutes                                                                                  |
+| Sam Whitfield, 22     | Senior in a first machine learning course           | Has never tracked an experiment. Needs the tool to make him write the question down before he runs anything                                                                                               |
 
 **Recruiting criteria for this study.** Participants should have enough context to
 understand what a training run is, matching Priya, Sam and Dr. Chen. Participants who have
@@ -59,12 +59,12 @@ that distinction is noted in the analysis.
 
 Stored in MongoDB across four collections.
 
-| Collection | Holds | Count |
-| --- | --- | --- |
-| `experiments` | Title, research question, dataset, base model, status (planned, running, concluded, abandoned), notes, timestamps. Owned by a user | 1,040 |
-| `runs` | Experiment label, base model, learning rate, batch size, epochs, seed, accuracy, loss, duration in minutes, whether reproduced. Owned by a user | 1,100 |
-| `models` | Shared read-only catalog from the Hugging Face Hub: identifier, task, download count | 1,000 |
-| `users` | Username, display name, scrypt password hash | 2 |
+| Collection    | Holds                                                                                                                                           | Count |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `experiments` | Title, research question, dataset, base model, status (planned, running, concluded, abandoned), notes, timestamps. Owned by a user              | 1,040 |
+| `runs`        | Experiment label, base model, learning rate, batch size, epochs, seed, accuracy, loss, duration in minutes, whether reproduced. Owned by a user | 1,100 |
+| `models`      | Shared read-only catalog from the Hugging Face Hub: identifier, task, download count                                                            | 1,000 |
+| `users`       | Username, display name, scrypt password hash                                                                                                    | 2     |
 
 Experiment and run records are synthetic, generated by a seeded pseudorandom number
 generator. The model catalog is real data from the Hugging Face Hub public API.
@@ -75,13 +75,13 @@ numeric field as a sortable column with a reproduced filter.
 
 ## Main tasks, use cases
 
-| ID | Task | Measurable success condition |
-| --- | --- | --- |
-| T0 | Initial approach, no instruction given | Participant states what the application is for before being told |
-| T1 | Find the experiments that are currently running and relate to warmup | Reaches a list of **19** results, using search plus the Running chip |
-| T2 | Record a new experiment before running anything | Record created with all four required fields, base model chosen from the picker rather than typed |
-| T3 | Correct the dataset on that experiment, then delete it | Edit saved and visible in the list, deletion confirmed through the dialog |
-| T4 | Find the highest accuracy run that was successfully reproduced | Reaches the run with accuracy **0.995**, by filtering to reproduced then sorting accuracy descending |
+| ID  | Task                                                                 | Measurable success condition                                                                         |
+| --- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| T0  | Initial approach, no instruction given                               | Participant states what the application is for before being told                                     |
+| T1  | Find the experiments that are currently running and relate to warmup | Reaches a list of **19** results, using search plus the Running chip                                 |
+| T2  | Record a new experiment before running anything                      | Record created with all four required fields, base model chosen from the picker rather than typed    |
+| T3  | Correct the dataset on that experiment, then delete it               | Edit saved and visible in the list, deletion confirmed through the dialog                            |
+| T4  | Find the highest accuracy run that was successfully reproduced       | Reaches the run with accuracy **0.995**, by filtering to reproduced then sorting accuracy descending |
 
 All five success conditions were verified against the live application on 2026-12-02.
 
@@ -195,19 +195,19 @@ intervention, because a task that needed help is a failed task.
 Five point scale throughout. For effectiveness: 1 = not effective at all, 5 = very
 effective. For ease: 1 = very difficult, 5 = very easy.
 
-| # | Question |
-| --- | --- |
-| 1 | How effective was the application for T1, finding experiments by status and topic? |
-| 2 | How intuitive and easy to use was the application for T1? |
-| 3 | How effective was the application for T2, recording a new experiment? |
-| 4 | How intuitive and easy to use was the application for T2? |
-| 5 | How effective was the application for T3, correcting and deleting an experiment? |
-| 6 | How intuitive and easy to use was the application for T3? |
-| 7 | How effective was the application for T4, finding a specific run? |
-| 8 | How intuitive and easy to use was the application for T4? |
-| 9 | How effective was the application overall? |
-| 10 | How intuitive and easy to use was the application overall? |
-| 11 | Any final comments or suggestions for improvement? (open) |
+| #   | Question                                                                           |
+| --- | ---------------------------------------------------------------------------------- |
+| 1   | How effective was the application for T1, finding experiments by status and topic? |
+| 2   | How intuitive and easy to use was the application for T1?                          |
+| 3   | How effective was the application for T2, recording a new experiment?              |
+| 4   | How intuitive and easy to use was the application for T2?                          |
+| 5   | How effective was the application for T3, correcting and deleting an experiment?   |
+| 6   | How intuitive and easy to use was the application for T3?                          |
+| 7   | How effective was the application for T4, finding a specific run?                  |
+| 8   | How intuitive and easy to use was the application for T4?                          |
+| 9   | How effective was the application overall?                                         |
+| 10  | How intuitive and easy to use was the application overall?                         |
+| 11  | Any final comments or suggestions for improvement? (open)                          |
 
 ### How these scales were scored
 
@@ -223,13 +223,13 @@ received, so the two measures are independent. Self-reports capture what the par
 felt; moderator ratings capture what the participant did. Comparing them turned out to be
 one of the more useful results in this study, and is reported in the Results summary.
 
-| Score | Effectiveness: did the application get them to the correct result? | Ease: how much friction was visible? |
-| --- | --- | --- |
-| 5 | Correct result, unaided, by a direct path | No hesitation |
-| 4 | Correct result, unaided, after a detour or a false start | Brief hesitation, resolved without help |
-| 3 | Correct result, unaided, but only after re-reading the task or self-correcting | Visible uncertainty, resolved slowly |
-| 2 | Correct result only after the moderator named the concept or the control | Stalled, needed a prompt to continue |
-| 1 | Correct result not reached, or reached only after being told exactly what to click | Blocked |
+| Score | Effectiveness: did the application get them to the correct result?                 | Ease: how much friction was visible?    |
+| ----- | ---------------------------------------------------------------------------------- | --------------------------------------- |
+| 5     | Correct result, unaided, by a direct path                                          | No hesitation                           |
+| 4     | Correct result, unaided, after a detour or a false start                           | Brief hesitation, resolved without help |
+| 3     | Correct result, unaided, but only after re-reading the task or self-correcting     | Visible uncertainty, resolved slowly    |
+| 2     | Correct result only after the moderator named the concept or the control           | Stalled, needed a prompt to continue    |
+| 1     | Correct result not reached, or reached only after being told exactly what to click | Blocked                                 |
 
 Ratings assigned by the moderator carry an obvious bias, since the person who designed the
 interface also scored it. Each rating is therefore reported next to the action or quote
@@ -248,13 +248,13 @@ Three sessions complete, all on 2026-12-02.
 
 ### Demographics answers
 
-| Question | Answer |
-| --- | --- |
-| ML experience | Has built several ML projects, no professional ML work. "Kind of familiar from those projects" |
-| Used a tracking tool before | No, never used any experiment tracker |
-| How they track results now | Informally. Sets a target threshold per project, and if a run does not reach it, starts over or iterates. No written record of configurations between attempts |
-| Years coding | 5 |
-| Assistive technology | None |
+| Question                    | Answer                                                                                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ML experience               | Has built several ML projects, no professional ML work. "Kind of familiar from those projects"                                                                 |
+| Used a tracking tool before | No, never used any experiment tracker                                                                                                                          |
+| How they track results now  | Informally. Sets a target threshold per project, and if a run does not reach it, starts over or iterates. No written record of configurations between attempts |
+| Years coding                | 5                                                                                                                                                              |
+| Assistive technology        | None                                                                                                                                                           |
 
 This participant maps closely to the **Sam Whitfield** persona: competent, but has never
 kept a structured log and currently loses configurations between attempts.
@@ -326,18 +326,18 @@ one." From the context these are the base model and dataset.
 Five point scale. Self-reported scores returned by the participant; moderator ratings
 assigned independently from the recording.
 
-| # | Question | Self | Mod | Basis for the moderator rating |
-| --- | --- | --- | --- | --- |
-| 1 | T1 effectiveness | 5 | **5** | Filtered to Running, searched "warmup", reached the correct 19 results unaided |
-| 2 | T1 ease | 4 | **4** | One hesitation over whether to press Enter, resolved by the live search and reported as a positive |
-| 3 | T2 effectiveness | 4 | **2** | Began searching instead of creating. Reached the form only after two moderator prompts |
-| 4 | T2 ease | 3 | **2** | Stalled on interpreting "record that in the tool". Completed the form easily once prompted |
-| 5 | T3 effectiveness | 4 | **5** | Edit found immediately and the dataset corrected. Located delete and named it, then deliberately chose abandoned instead |
-| 6 | T3 ease | 5 | **5** | No hesitation on either step |
-| 7 | T4 effectiveness | 5 | **5** | Filtered to Reproduced, sorted by accuracy, reached 0.995 unaided |
-| 8 | T4 ease | 5 | **5** | No hesitation |
-| 9 | Overall effectiveness | 4 | **4** | Four of five steps unaided, T2 the single failure |
-| 10 | Overall ease | 4 | **4** | Moved quickly throughout, but raised scrolling and the cost of status changes as friction |
+| #   | Question              | Self | Mod   | Basis for the moderator rating                                                                                           |
+| --- | --------------------- | ---- | ----- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1   | T1 effectiveness      | 5    | **5** | Filtered to Running, searched "warmup", reached the correct 19 results unaided                                           |
+| 2   | T1 ease               | 4    | **4** | One hesitation over whether to press Enter, resolved by the live search and reported as a positive                       |
+| 3   | T2 effectiveness      | 4    | **2** | Began searching instead of creating. Reached the form only after two moderator prompts                                   |
+| 4   | T2 ease               | 3    | **2** | Stalled on interpreting "record that in the tool". Completed the form easily once prompted                               |
+| 5   | T3 effectiveness      | 4    | **5** | Edit found immediately and the dataset corrected. Located delete and named it, then deliberately chose abandoned instead |
+| 6   | T3 ease               | 5    | **5** | No hesitation on either step                                                                                             |
+| 7   | T4 effectiveness      | 5    | **5** | Filtered to Reproduced, sorted by accuracy, reached 0.995 unaided                                                        |
+| 8   | T4 ease               | 5    | **5** | No hesitation                                                                                                            |
+| 9   | Overall effectiveness | 4    | **4** | Four of five steps unaided, T2 the single failure                                                                        |
+| 10  | Overall ease          | 4    | **4** | Moved quickly throughout, but raised scrolling and the cost of status changes as friction                                |
 
 Eight of his ten scores match the moderator rating exactly. The two that do not are both
 T2, the task he failed.
@@ -360,13 +360,13 @@ status without opening the edit form. No new issues.
 
 ### Demographics answers
 
-| Question | Answer |
-| --- | --- |
-| ML experience | Uses hosted inference and student credits, imports results and pushes them to a site. Practical rather than research use |
-| Used a tracking tool before | Not a dedicated tracker |
-| How they track results now | Exports results and publishes them manually |
-| Years coding | "Half a decade", slightly more than 5 |
-| Assistive technology | Uses Vim-style browser keybindings. Does not personally rely on assistive tech, but worked as a full stack engineer on accessibility: keyboard navigation, screen reader correctness, and accordion components |
+| Question                    | Answer                                                                                                                                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ML experience               | Uses hosted inference and student credits, imports results and pushes them to a site. Practical rather than research use                                                                                       |
+| Used a tracking tool before | Not a dedicated tracker                                                                                                                                                                                        |
+| How they track results now  | Exports results and publishes them manually                                                                                                                                                                    |
+| Years coding                | "Half a decade", slightly more than 5                                                                                                                                                                          |
+| Assistive technology        | Uses Vim-style browser keybindings. Does not personally rely on assistive tech, but worked as a full stack engineer on accessibility: keyboard navigation, screen reader correctness, and accordion components |
 
 This participant is an outlier and is reported as one. He is a former front-end engineer
 with accessibility experience, so his session produced more interface critique than task
@@ -460,18 +460,18 @@ had to explain it was not his entry. See the protocol note at the end.
 Five point scale. Self-reported scores returned by the participant; moderator ratings
 assigned independently from the recording.
 
-| # | Question | Self | Mod | Basis for the moderator rating |
-| --- | --- | --- | --- | --- |
-| 1 | T1 effectiveness | 5 | **5** | Reasoned aloud that it would be under Running, filtered, searched "warm", reached the result unaided |
-| 2 | T1 ease | 5 | **5** | No hesitation |
-| 3 | T2 effectiveness | 4 | **2** | Read the task as a question to answer. Reached the form only after the moderator told him to interpret the question again |
-| 4 | T2 ease | 4 | **2** | Stalled on interpretation. Form completed without difficulty afterwards, including a deliberate choice of planned over running |
-| 5 | T3 effectiveness | 5 | **5** | Both steps unaided, deleted without hesitation |
-| 6 | T3 ease | 4 | **4** | Lost time to Participant 1's leftover record, which is a protocol artifact rather than an interface problem |
-| 7 | T4 effectiveness | 5 | **5** | Filtered to Reproduced, sorted by accuracy, reached 0.995 unaided |
-| 8 | T4 ease | 4 | **3** | Found the sort only by hovering and guessing from prior experience: "this clickable thing was not super intuitive" |
-| 9 | Overall effectiveness | 4 | **4** | Four of five steps unaided |
-| 10 | Overall ease | 4 | **3** | Completed every task, but raised six distinct interface problems unprompted |
+| #   | Question              | Self | Mod   | Basis for the moderator rating                                                                                                 |
+| --- | --------------------- | ---- | ----- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | T1 effectiveness      | 5    | **5** | Reasoned aloud that it would be under Running, filtered, searched "warm", reached the result unaided                           |
+| 2   | T1 ease               | 5    | **5** | No hesitation                                                                                                                  |
+| 3   | T2 effectiveness      | 4    | **2** | Read the task as a question to answer. Reached the form only after the moderator told him to interpret the question again      |
+| 4   | T2 ease               | 4    | **2** | Stalled on interpretation. Form completed without difficulty afterwards, including a deliberate choice of planned over running |
+| 5   | T3 effectiveness      | 5    | **5** | Both steps unaided, deleted without hesitation                                                                                 |
+| 6   | T3 ease               | 4    | **4** | Lost time to Participant 1's leftover record, which is a protocol artifact rather than an interface problem                    |
+| 7   | T4 effectiveness      | 5    | **5** | Filtered to Reproduced, sorted by accuracy, reached 0.995 unaided                                                              |
+| 8   | T4 ease               | 4    | **3** | Found the sort only by hovering and guessing from prior experience: "this clickable thing was not super intuitive"             |
+| 9   | Overall effectiveness | 4    | **4** | Four of five steps unaided                                                                                                     |
+| 10  | Overall ease          | 4    | **3** | Completed every task, but raised six distinct interface problems unprompted                                                    |
 
 Six of ten match exactly and all ten are within one point except T2, where he scored
 himself two points above the moderator rating on both items.
@@ -493,13 +493,13 @@ distinct colours per status, consistent button sizing. No new issues.
 
 ### Demographics answers
 
-| Question | Answer |
-| --- | --- |
-| ML experience | Self-rated 8 out of 10 for classical machine learning. "Comfortable, aware of the techniques, aware of the algorithms" |
-| Used a tracking tool before | No, and was not aware such tools existed. MLflow and TensorBoard had to be explained before the session could proceed |
-| How they track results now | Entirely manual. "I make a note of it somewhere. There's nothing automating it, no tool as such" |
-| Years coding | 3 |
-| Assistive technology | None |
+| Question                    | Answer                                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ML experience               | Self-rated 8 out of 10 for classical machine learning. "Comfortable, aware of the techniques, aware of the algorithms" |
+| Used a tracking tool before | No, and was not aware such tools existed. MLflow and TensorBoard had to be explained before the session could proceed  |
+| How they track results now  | Entirely manual. "I make a note of it somewhere. There's nothing automating it, no tool as such"                       |
+| Years coding                | 3                                                                                                                      |
+| Assistive technology        | None                                                                                                                   |
 
 She is the closest of the three to the tool's intended user: someone who runs experiments
 and currently tracks them by hand. She also has the least front-end experience of the
@@ -596,18 +596,18 @@ explained, after which: "Oh, got it. Interesting."
 Five point scale. Self-reported scores returned by the participant; moderator ratings
 assigned independently from the recording.
 
-| # | Question | Self | Mod | Basis for the moderator rating |
-| --- | --- | --- | --- | --- |
-| 1 | T1 effectiveness | 4 | **4** | Reached the correct result, but first searched "warmup" without constraining to in-progress |
-| 2 | T1 ease | 3 | **3** | Opened unsure whether the task meant runs or experiments, and needed the task re-read before filtering to Running |
-| 3 | T2 effectiveness | 4 | **2** | Asked whether she was meant to find the experiment or run it. Reached creation only after the moderator restated the task |
-| 4 | T2 ease | 3 | **1** | Two separate blockers: interpreting the task, then being unable to tell whether the base model had registered, "this doesn't show up here" |
-| 5 | T3 effectiveness | 5 | **5** | Both steps unaided |
-| 6 | T3 ease | 5 | **5** | "Edit. And could change it. That was easy." Deleted without hesitation |
-| 7 | T4 effectiveness | 4 | **2** | Gave a wrong answer by scanning the table, then stated there was no way to do it. Reached 0.995 only after being told to click the accuracy column |
-| 8 | T4 ease | 2 | **1** | Blocked. Required two escalating prompts, "I mean, sorting" and then "click on accuracy itself" |
-| 9 | Overall effectiveness | 4 | **3** | Three of five steps unaided. Both failures were the tasks needing a non-obvious control |
-| 10 | Overall ease | 3 | **3** | Rated the surface positively, "the UI looks simple and neat and not too overwhelming", while failing the two hardest steps |
+| #   | Question              | Self | Mod   | Basis for the moderator rating                                                                                                                     |
+| --- | --------------------- | ---- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | T1 effectiveness      | 4    | **4** | Reached the correct result, but first searched "warmup" without constraining to in-progress                                                        |
+| 2   | T1 ease               | 3    | **3** | Opened unsure whether the task meant runs or experiments, and needed the task re-read before filtering to Running                                  |
+| 3   | T2 effectiveness      | 4    | **2** | Asked whether she was meant to find the experiment or run it. Reached creation only after the moderator restated the task                          |
+| 4   | T2 ease               | 3    | **1** | Two separate blockers: interpreting the task, then being unable to tell whether the base model had registered, "this doesn't show up here"         |
+| 5   | T3 effectiveness      | 5    | **5** | Both steps unaided                                                                                                                                 |
+| 6   | T3 ease               | 5    | **5** | "Edit. And could change it. That was easy." Deleted without hesitation                                                                             |
+| 7   | T4 effectiveness      | 4    | **2** | Gave a wrong answer by scanning the table, then stated there was no way to do it. Reached 0.995 only after being told to click the accuracy column |
+| 8   | T4 ease               | 2    | **1** | Blocked. Required two escalating prompts, "I mean, sorting" and then "click on accuracy itself"                                                    |
+| 9   | Overall effectiveness | 4    | **3** | Three of five steps unaided. Both failures were the tasks needing a non-obvious control                                                            |
+| 10  | Overall ease          | 3    | **3** | Rated the surface positively, "the UI looks simple and neat and not too overwhelming", while failing the two hardest steps                         |
 
 Her T1 and T3 scores match the moderator rating exactly on all four items. The divergences
 are T2 and T4, the two tasks she did not complete unaided.
@@ -635,13 +635,13 @@ search would help. No new issues.
 Three participants, five scored steps. "Unaided" means the participant completed the step
 without the moderator naming a control or re-reading the task.
 
-| Task | P1 | P2 | P3 | Unaided |
-| --- | --- | --- | --- | --- |
-| T1 find running experiments about warmup | Pass | Pass | Pass, with difficulty | **3 of 3** |
-| T2 record a new experiment | Fail, prompted | Fail, prompted | Fail, prompted | **0 of 3** |
-| T3a correct the dataset | Pass | Pass | Pass | **3 of 3** |
-| T3b delete the experiment | Chose abandon | Pass | Pass | **2 of 3** |
-| T4 highest reproduced accuracy | Pass | Pass | Fail, prompted | **2 of 3** |
+| Task                                     | P1             | P2             | P3                    | Unaided    |
+| ---------------------------------------- | -------------- | -------------- | --------------------- | ---------- |
+| T1 find running experiments about warmup | Pass           | Pass           | Pass, with difficulty | **3 of 3** |
+| T2 record a new experiment               | Fail, prompted | Fail, prompted | Fail, prompted        | **0 of 3** |
+| T3a correct the dataset                  | Pass           | Pass           | Pass                  | **3 of 3** |
+| T3b delete the experiment                | Chose abandon  | Pass           | Pass                  | **2 of 3** |
+| T4 highest reproduced accuracy           | Pass           | Pass           | Fail, prompted        | **2 of 3** |
 
 ## Post-test questionnaire results
 
@@ -652,22 +652,21 @@ difficult and 5 is very easy.
 The moderator ratings in the last two columns were assigned from the recordings before the
 self-reported scores arrived, so the two measures are independent.
 
-| # | Question | P1 | P2 | P3 | Self mean | Mod mean | Gap |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | T1 effectiveness | 5 | 5 | 4 | **4.67** | 4.67 | 0.00 |
-| 2 | T1 ease | 4 | 5 | 3 | **4.00** | 4.00 | 0.00 |
-| 3 | T2 effectiveness | 4 | 4 | 4 | **4.00** | 2.00 | **+2.00** |
-| 4 | T2 ease | 3 | 4 | 3 | **3.33** | 1.67 | **+1.67** |
-| 5 | T3 effectiveness | 4 | 5 | 5 | **4.67** | 5.00 | -0.33 |
-| 6 | T3 ease | 5 | 4 | 5 | **4.67** | 4.67 | 0.00 |
-| 7 | T4 effectiveness | 5 | 5 | 4 | **4.67** | 4.00 | +0.67 |
-| 8 | T4 ease | 5 | 4 | 2 | **3.67** | 3.00 | +0.67 |
-| 9 | Overall effectiveness | 4 | 4 | 4 | **4.00** | 3.67 | +0.33 |
-| 10 | Overall ease | 4 | 4 | 3 | **3.67** | 3.33 | +0.33 |
+| #   | Question              | P1  | P2  | P3  | Self mean | Mod mean | Gap       |
+| --- | --------------------- | --- | --- | --- | --------- | -------- | --------- |
+| 1   | T1 effectiveness      | 5   | 5   | 4   | **4.67**  | 4.67     | 0.00      |
+| 2   | T1 ease               | 4   | 5   | 3   | **4.00**  | 4.00     | 0.00      |
+| 3   | T2 effectiveness      | 4   | 4   | 4   | **4.00**  | 2.00     | **+2.00** |
+| 4   | T2 ease               | 3   | 4   | 3   | **3.33**  | 1.67     | **+1.67** |
+| 5   | T3 effectiveness      | 4   | 5   | 5   | **4.67**  | 5.00     | -0.33     |
+| 6   | T3 ease               | 5   | 4   | 5   | **4.67**  | 4.67     | 0.00      |
+| 7   | T4 effectiveness      | 5   | 5   | 4   | **4.67**  | 4.00     | +0.67     |
+| 8   | T4 ease               | 5   | 4   | 2   | **3.67**  | 3.00     | +0.67     |
+| 9   | Overall effectiveness | 4   | 4   | 4   | **4.00**  | 3.67     | +0.33     |
+| 10  | Overall ease          | 4   | 4   | 3   | **3.67**  | 3.33     | +0.33     |
 
 Taken on their own the self-reported scores look healthy. Nothing averages below 3.33,
-overall effectiveness is a unanimous 4, and the lowest single score in the entire set is a
-2. Read on its own, this table says the application works.
+overall effectiveness is a unanimous 4, and the lowest single score in the entire set is a 2. Read on its own, this table says the application works.
 
 The task results say otherwise, and the comparison explains why.
 
@@ -695,14 +694,14 @@ interface.
 
 Every divergence of two points or more falls on one of two places:
 
-| Participant | Item | Self | Mod |
-| --- | --- | --- | --- |
-| P1 | T2 effectiveness | 4 | 2 |
-| P2 | T2 effectiveness | 4 | 2 |
-| P2 | T2 ease | 4 | 2 |
-| P3 | T2 effectiveness | 4 | 2 |
-| P3 | T2 ease | 3 | 1 |
-| P3 | T4 effectiveness | 4 | 2 |
+| Participant | Item             | Self | Mod |
+| ----------- | ---------------- | ---- | --- |
+| P1          | T2 effectiveness | 4    | 2   |
+| P2          | T2 effectiveness | 4    | 2   |
+| P2          | T2 ease          | 4    | 2   |
+| P3          | T2 effectiveness | 4    | 2   |
+| P3          | T2 ease          | 3    | 1   |
+| P3          | T4 effectiveness | 4    | 2   |
 
 Five of the six are T2. All three participants failed T2 and needed the moderator to
 intervene, and all three then rated the application 4 out of 5 at supporting it, a
@@ -751,11 +750,11 @@ updated after it. Each issue records what was actually built under "Was it imple
 How?", with links to the tracking issue and the pull request that carried it.
 
 | Priority | Issues | Shipped |
-| --- | --- | --- |
-| Must | 3 | 3 |
-| Should | 6 | 4 |
-| Could | 6 | 1 |
-| Would | 1 | 0 |
+| -------- | ------ | ------- |
+| Must     | 3      | 3       |
+| Should   | 6      | 4       |
+| Could    | 6      | 1       |
+| Would    | 1      | 0       |
 
 Every Must shipped. The two Should items left are Issue 6 and Issue 7.
 
@@ -782,6 +781,7 @@ reconsider the label, since "New experiment" may not read as "write down what I 
 do."
 **Priority:** **Must**
 **Was it implemented? How?** Yes, issue [#6], merged in PR [#37]. New experiment now sits in the same group as the search box, so the two wrap together instead of drifting onto separate rows, and the empty state offers creation directly. That covers the exact dead end the study found: a search returning nothing now presents the action the participant was actually reaching for.
+
 ## Issue 2: Sortable columns have no resting-state affordance
 
 **Raised by:** P3 as a task failure, P2 as explicit criticism
@@ -794,6 +794,7 @@ it to a direction arrow once a sort is applied. Sorting is also the only route t
 answer T4 asks for, so this failure is not cosmetic.
 **Priority:** **Must**
 **Was it implemented? How?** Yes, issue [#7], merged in PR [#37]. A `SortIndicator` draws a neutral double arrow on every sortable header at rest in `--ink-muted` (5.75:1), and one arrowhead switches to `--accent` once a sort is applied. The affordance no longer depends on hover, which is what P3 never discovered.
+
 ## Issue 3: The model picker does not confirm a selection
 
 **Raised by:** P3
@@ -806,6 +807,7 @@ rendered as a filled token or with a confirmation affordance, clearly different 
 placeholder text.
 **Priority:** **Must**
 **Was it implemented? How?** Yes, issue [#8], merged in PR [#37]. The chosen model renders as a bordered token in the accent colour under a Selected label, replacing the muted caption text that P3 said was "blending in with the whole thing". An always-present `aria-live` region announces both choosing and clearing.
+
 ## Issue 4: No URL routing, the browser back button leaves the application
 
 **Raised by:** P2, diagnosed from behaviour alone
@@ -816,6 +818,7 @@ single experiment. Also removes the "no deep links" caveat in the README.
 **Priority:** **Should**. No participant failed a task because of it, which is why it sits
 below the three above, but it is the most structural item on the list.
 **Was it implemented? How?** Yes, issue [#17], merged in PR [#38]. React Router, with `/experiments` and `/runs` as real routes. Back and forward move between sections instead of leaving the application, either section can be bookmarked, and signing in lands on the path originally requested rather than redirecting to a default.
+
 ## Issue 5: Changing status requires opening the full edit form
 
 **Raised by:** P1
@@ -824,6 +827,7 @@ specific that status is the only action worth surfacing on the row.
 **Change:** Inline status control on each row that updates without opening the form.
 **Priority:** **Should**
 **Was it implemented? How?** Yes, issue [#18], merged in PR [#43]. Status is a native select on each row, so it changes without opening the edit form and works from the keyboard and a screen reader without a custom control. The update is optimistic, the filter chip counts move with it, and a server rejection rolls the row back and shows the error.
+
 ## Issue 6: Lists are longer than the viewport, pagination sits below the fold
 
 **Raised by:** P1 and P2 independently
@@ -833,6 +837,7 @@ page change.
 pagination control above the list. P2 suggested a windowed list.
 **Priority:** **Should**
 **Was it implemented? How?** Not in this iteration. Tracked as issue [#19] and still open. It was ranked below the three Must items and the structural work on routing and the experiment reference, and no participant failed a task because of it.
+
 ## Issue 7: No way to group experiments except by status
 
 **Raised by:** P3 twice, P2 as a request for labels
@@ -843,6 +848,7 @@ labels. Also rename the "Search labels" placeholder on the runs page, which set 
 expectation of tagging in the first place.
 **Priority:** **Should**
 **Was it implemented? How?** Not in this iteration. Tracked as issue [#21] and still open. It is the largest of the remaining Should items, since grouping by model or dataset needs a second filter axis in both the API and the list, and free-form labels would need a new field on the record.
+
 ## Issue 8: Alignment and spacing on the runs filter toggle
 
 **Raised by:** P2
@@ -852,6 +858,7 @@ uneven gaps.
 **Priority:** **Should**. Project 4 awards 10 points for "everything properly aligned and
 spaced", flagged by a participant with professional front-end experience.
 **Was it implemented? How?** Yes, issue [#11], merged in PR [#37]. Measuring first showed the problem was wider than reported: the chips were uniform at 36px but mismatched against 40.5px search and buttons, and the two filter groups had drifted into separate components at 29.5px and 36px. A shared `--control-height` of 44px and one `.chip` definition in `controls.module.css` now serve both groups, so they cannot drift apart again.
+
 ## Issue 9: Reproduced and not reproduced are not distinguishable at a glance
 
 **Raised by:** P2
@@ -862,6 +869,7 @@ survives colour blindness and forced-colours mode. The fix must add colour along
 text, never replace the text with colour.
 **Priority:** **Should**
 **Was it implemented? How?** Yes, issue [#20], merged in PR [#43]. Reproduced rows carry an outlined badge in a green measuring 9.28:1 and not reproduced stays quiet muted text, with the word spelled out in both cases, so colour reinforces the label rather than replacing it. The border uses `currentColor` so the badge survives forced-colours mode. The column also moved from last to second: it sat in a table wider than its scroll region and was clipped by 171px at every viewport width, so it could not be seen at all without scrolling sideways.
+
 ## Issue 10: Getting into the product is more work than it should be
 
 **Raised by:** P2 and P3, both as their first reaction
@@ -871,6 +879,7 @@ a query parameter; P3 asked for OAuth sign-in.
 auth is a much larger change.
 **Priority:** **Could**
 **Was it implemented? How?** Not in this iteration. Tracked as issue [#28] and still open. Third party sign in stays out of scope; the affordable version is a one-click demo sign in.
+
 ## Issue 11: Search does not tolerate imperfect recall
 
 **Raised by:** P3
@@ -881,6 +890,7 @@ nothing. P3: "you don't always remember what you're looking for."
 failed search is interpretable.
 **Priority:** **Could**
 **Was it implemented? How?** Not in this iteration. Tracked as issue [#29] and still open. Tolerant matching is a larger change than it appears, since it needs either a text index or a trigram comparison rather than the current escaped-substring regex.
+
 ## Issue 12: Users prefer abandoning to deleting
 
 **Raised by:** P1
@@ -892,6 +902,7 @@ is not."
 option is presented rather than recalled. Folds into Issue 5.
 **Priority:** **Could**
 **Was it implemented? How?** Yes, with issue [#18] in PR [#43], as planned. The delete confirmation now offers Abandon instead beside Delete, with a line explaining that abandoning keeps the experiment and its runs and marks it as no longer pursued. The non-destructive option is presented at the moment of the decision rather than left to be recalled, which is what P1 did unaided.
+
 ## Issue 13: No guidance on what a good title or question looks like
 
 **Raised by:** P3
@@ -902,6 +913,7 @@ question at 500, but nothing in the form communicates expectations before the us
 is approached.
 **Priority:** **Could**
 **Was it implemented? How?** Not in this iteration. Tracked as issue [#30] and still open.
+
 ## Issue 14: Editing a concluded experiment offers meaningless changes
 
 **Raised by:** P2
@@ -910,6 +922,7 @@ is approached.
 **Change:** Disable or warn on fields that cannot sensibly change once status is concluded.
 **Priority:** **Could**
 **Was it implemented? How?** Not in this iteration. Tracked as issue [#31] and still open. The question of whether a concluded experiment should be locked outright or only warned about is still unresolved.
+
 ## Issue 15: No loading state on filter changes
 
 **Raised by:** P2
@@ -917,6 +930,7 @@ is approached.
 **Change:** Skeleton placeholders that preserve layout while the request is in flight.
 **Priority:** **Could**
 **Was it implemented? How?** Not in this iteration. Tracked as issue [#32] and still open.
+
 ## Issue 16: No visualisation of run metrics
 
 **Raised by:** P2

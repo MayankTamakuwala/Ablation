@@ -13,7 +13,7 @@ const COLUMNS = [
   { key: "seed", label: "Seed", numeric: true },
   { key: "accuracy", label: "Accuracy", numeric: true },
   { key: "loss", label: "Loss", numeric: true },
-  { key: "durationMinutes", label: "Duration (min)", numeric: true },
+  { key: "durationMinutes", label: "Minutes", numeric: true },
 ];
 
 function ariaSort(active, order) {

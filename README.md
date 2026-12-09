@@ -25,9 +25,9 @@ Both projects live on `main` in this one repository. Project 4 continues the Pro
 codebase rather than sitting on its own branch, so the dividing line is here rather than
 left to be worked out from dates:
 
-| | Commit |
-| --- | --- |
-| Last Project 3 commit | `a2101fd` format the merged peer review fixes |
+|                        | Commit                                                  |
+| ---------------------- | ------------------------------------------------------- |
+| Last Project 3 commit  | `a2101fd` format the merged peer review fixes           |
 | First Project 4 commit | `33cbad4` single package.json for the server and client |
 
 `33cbad4` is the direct child of `a2101fd`, so the split is exact and nothing sits between
@@ -76,16 +76,24 @@ axios, no CORS middleware, no template engines.
 
 ## Screenshots
 
-The experiment list, signed in as the demo account. The chips across the top are per status
+The experiment list, signed in as the demo account. Create sits first and at the left,
+with search beside it and the status chips on the row beneath. The chips carry per status
 counts that stay accurate while you search, and the list pages through 1,040 seeded records
-twenty at a time.
+twenty at a time. Status is a control in the row, so moving an experiment from planned to
+running never opens the form.
 
-![The experiment list showing status filter chips, a search box and five experiments](docs/screenshot.png)
+![The experiment list: a New experiment button and a search box, status filter chips carrying counts, and experiment cards each with a status dropdown](docs/screenshot.png)
+
+The runs table. Reproduced is the second column so it reads down the page at a glance, and
+every sortable column shows a neutral indicator before anything is sorted rather than
+waiting for a hover.
+
+![The runs table showing 1,100 runs with a Reproduced column of Yes and No, sort indicators on every numeric column, and Edit and Delete on each row](docs/screenshot-runs.png)
 
 Creating an experiment. The base model field searches the seeded catalog and shows each
 model's task and download count, so you pick an identifier rather than typing one.
 
-![The new experiment form with the model picker open on a search for bert](docs/screenshot-form.png)
+![The new experiment form with the model picker open on a search for bert, listing matching models with their task and download count](docs/screenshot-form.png)
 
 ## What it does
 
@@ -105,27 +113,57 @@ dataset. Both narrow the same query, and the counts respect the search while ign
 status filter, because the chips are how you change status in the first place. Results page
 twenty at a time.
 
+**Change the status from the row.** The status is a `<select>` in the list itself, so moving
+an experiment from planned to running is one interaction rather than opening the edit form,
+changing one field and saving. The chip counts update with it. The study found people
+opening the full form for this and then abandoning it, which is
+[issue 5](docs/USABILITY-STUDY.md#issue-5-changing-status-requires-opening-the-full-edit-form).
+
 **Edit in place.** The same form opens pre-filled against an existing record, so correcting
 a dataset name does not mean retyping the question.
 
-**Delete with a confirmation.** The dialog is a native `<dialog>` opened with `showModal()`,
-which means the focus trap, the backdrop, the inert background and the Escape key are the
-browser's behaviour rather than something reimplemented in JavaScript.
+**Delete with a confirmation, or abandon instead.** The dialog counts the runs that will go
+with the experiment before you confirm, and offers **Abandon instead** as a second action,
+which keeps the record and its runs and marks it as no longer being pursued. One
+participant declined to delete and set the status to abandoned instead, on the grounds that
+"abandoned with a note is a finding, and a deleted row is not", so the non-destructive
+option is now offered at the point of removal rather than left to be recalled. The dialog itself is a
+native `<dialog>` opened with `showModal()`, which means the focus trap, the backdrop, the
+inert background and the Escape key are the browser's behaviour rather than something
+reimplemented in JavaScript.
 
 ### Runs
 
 **Log a run** with its hyperparameters (learning rate, batch size, epochs, seed), what it
-scored (accuracy, loss), how long it took, and whether the result was reproduced. Each run
-stores its own copy of the experiment label and base model name, captured when the run is
-logged.
+scored (accuracy, loss), how long it took, and whether the result was reproduced.
+
+**Every run belongs to an experiment you already created.** The experiment field is an
+autocomplete over your own experiments: type to narrow the list, choose one, and the run
+stores that experiment's id. There is no way to type a name that does not exist. The base
+model is the same idea one level down, checked against the catalog rather than against your
+records.
 
 **Sort and filter the table** by any of the numeric columns, filter to reproduced or not
 reproduced, and search. Runs page twenty at a time like experiments do, and the same edit
 and delete flow applies.
 
-The two halves are deliberately independent. A run does not join against the experiments
-collection and does not call any experiment route. The run table works correctly when no
-experiments exist, and the experiment list works correctly when no runs have been logged.
+**Reproduced reads at a glance.** It is the second column, immediately after the run name,
+and a reproduced run carries a filled badge while an unreproduced one stays as quiet text.
+Only one of the two states is worth picking out of a long table, so only one of them is
+given weight; both are still spelled out in words, so the badge is never the only signal.
+
+**The run also keeps the experiment's title alongside the id**, so the table renders without
+a join. That copy is maintained rather than left to drift: renaming an experiment rewrites
+the label on every run that points at it, and deleting an experiment deletes its runs. The
+id is the fact, the title is a cache of it.
+
+That reference is new in Project 4. Through Project 3 a run held a free text
+`experimentLabel` and nothing tied it to a record, so a typo produced a run attached to an
+experiment that did not exist. No participant raised it, which is why it sits under
+[Changes beyond the study](docs/USABILITY-STUDY.md#changes-beyond-the-study) rather than in
+the table above, and the migration is recorded there too: of the demo account's runs, 102
+carried a label matching more than one experiment, and no rule could pick the right parent
+for them, so the demo runs were regenerated instead of assigned on a coin flip.
 
 ## Running it locally
 
@@ -189,16 +227,26 @@ cookie working. In production there is one origin for real and no proxy, which i
 | ------------------------------------------- | ---------------------------------------- |
 | `npm run dev`                               | Express API on port 3000, reads `.env`   |
 | `npm run dev:client`                        | Vite dev server on port 5173             |
+| `npm start`                                 | Express API without reading `.env`       |
 | `npm run seed`                              | Models, experiments and the demo account |
 | `node --env-file=.env scripts/seed-runs.js` | Runs for the demo account                |
+| `npm run backfill:runs`                     | Attach pre-Project 4 runs to experiments |
 | `npm run build`                             | Build the client to `client/dist`        |
 | `npm run preview`                           | Serve the production build locally       |
 | `npm run lint`                              | ESLint across server, scripts and client |
+| `npm run lint:fix`                          | ESLint with autofixes applied            |
 | `npm run format`                            | Format everything with Prettier          |
 | `npm run format:check`                      | Check formatting without writing         |
 
 Seed volumes are configurable through the environment: `SEED_MODELS` (default 1000),
 `SEED_EXPERIMENTS` (default 1040) and `SEED_RUNS` (default 1100).
+
+`backfill:runs` is only needed against a database that predates Project 4, where runs carry
+a typed `experimentLabel` and no `experimentId`. It matches each run's label against the
+titles of that account's experiments and reports before it writes anything. Pass `--apply`
+to commit the change. It never guesses: a label matching no experiment and a label matching
+more than one are both reported and left alone, so running it twice is safe and running it
+on an already migrated database does nothing.
 
 ## Deployment
 
@@ -361,6 +409,7 @@ server/
 scripts/
   seed.js                   Hugging Face models, experiments, demo account
   seed-runs.js              Synthetic runs
+  backfill-run-experiments.js  Attaches legacy runs to experiments by title
 client/
   index.html                Single page shell, link preview tags
   public/og.png             1200x630 link preview image, served at /og.png
@@ -371,7 +420,7 @@ client/
   src/hooks/useRuns.js      Run loading, filtering and sorting state
   src/components/           One component per file, each with its own CSS module
   src/styles/               Design tokens, resets, shared control styles
-docs/                       Design document and screenshots
+docs/                       Design document, usability study and screenshots
 wireframe/                  The wireframes the design document is built on
 ```
 
@@ -380,25 +429,25 @@ wireframe/                  The wireframes the design document is built on
 Everything under `/api` returns JSON. Every route except register and sign in requires an
 authenticated session, carried in an `httpOnly` cookie.
 
-| Method | Route                  | Purpose                                                         |
-| ------ | ---------------------- | --------------------------------------------------------------- |
-| GET    | `/api/health`          | Liveness check                                                  |
-| GET    | `/api/auth/me`         | The signed in user, or `null`                                   |
-| POST   | `/api/auth/register`   | Create an account and sign in                                   |
-| POST   | `/api/auth/login`      | Sign in                                                         |
-| POST   | `/api/auth/logout`     | Destroy the session                                             |
-| GET    | `/api/experiments`     | Your experiments, with `status`, `search`, `limit`, `skip`      |
-| POST   | `/api/experiments`     | Create one                                                      |
-| GET    | `/api/experiments/:id` | One experiment                                                  |
-| PUT    | `/api/experiments/:id` | Update one                                                      |
-| DELETE | `/api/experiments/:id` | Delete one                                                      |
-| GET    | `/api/runs`            | Your runs, with `sort`, `order`, `reproduced`, `search`, paging |
-| POST   | `/api/runs`            | Log a run                                                       |
-| GET    | `/api/runs/:id`        | One run                                                         |
-| PUT    | `/api/runs/:id`        | Update one                                                      |
-| DELETE | `/api/runs/:id`        | Delete one                                                      |
-| GET    | `/api/models`          | Catalog search, with `search`, `task`, `limit`                  |
-| GET    | `/api/models/tasks`    | Distinct task names and the catalog size                        |
+| Method | Route                  | Purpose                                                                         |
+| ------ | ---------------------- | ------------------------------------------------------------------------------- |
+| GET    | `/api/health`          | Liveness check                                                                  |
+| GET    | `/api/auth/me`         | The signed in user, or `null`                                                   |
+| POST   | `/api/auth/register`   | Create an account and sign in                                                   |
+| POST   | `/api/auth/login`      | Sign in                                                                         |
+| POST   | `/api/auth/logout`     | Destroy the session                                                             |
+| GET    | `/api/experiments`     | Your experiments, with `status`, `search`, `limit`, `skip`                      |
+| POST   | `/api/experiments`     | Create one                                                                      |
+| GET    | `/api/experiments/:id` | One experiment                                                                  |
+| PUT    | `/api/experiments/:id` | Update one, relabelling its runs if the title changed                           |
+| DELETE | `/api/experiments/:id` | Delete one and every run attached to it                                         |
+| GET    | `/api/runs`            | Your runs, with `sort`, `order`, `reproduced`, `experimentId`, `search`, paging |
+| POST   | `/api/runs`            | Log a run                                                                       |
+| GET    | `/api/runs/:id`        | One run                                                                         |
+| PUT    | `/api/runs/:id`        | Update one                                                                      |
+| DELETE | `/api/runs/:id`        | Delete one                                                                      |
+| GET    | `/api/models`          | Catalog search, with `search`, `task`, `limit`                                  |
+| GET    | `/api/models/tasks`    | Distinct task names and the catalog size                                        |
 
 Both list endpoints return `{ items, total, counts, limit, skip }`. `counts` holds the
 totals the filter chips display: per status for experiments, reproduced and not reproduced
@@ -409,7 +458,20 @@ Runs can be sorted on `createdAt`, `accuracy`, `loss`, `learningRate`, `batchSiz
 `epochs`, `seed` and `durationMinutes`. Any other value is rejected rather than passed
 through, so the query string can never name an arbitrary document path.
 
+`POST /api/runs` and `PUT /api/runs/:id` take an `experimentId`, not an experiment name.
+The id has to be a 24 character hex string and it has to load as an experiment owned by the
+account making the request, or the write is rejected. Validation checks the shape, the route
+proves it exists, and the route is also what copies the current title onto the run.
+
 ## A few notes on how it is built
+
+**Every component declares its props.** Sixteen of the nineteen `.jsx` files assign
+`propTypes`. The three that do not, `ExperimentList`, `RunsPage` and `main.jsx`, define no
+component that takes any: the first two are route elements and the third is the entry
+point. Each carries a comment at the export saying so, so a reader never has to work out
+whether a declaration was forgotten or was never needed. `App` is in the sixteen because
+of the local `Section` helper it defines; `App` itself takes no props either, and says so
+the same way.
 
 **Sessions live in Mongo, not in memory.** The app is deployed as a serverless function,
 and two requests are not guaranteed to reach the same instance, so an in-memory session
@@ -458,24 +520,24 @@ privately for grading instead.
 
 ### What the study changed
 
-| # | Issue | Priority | Shipped |
-| --- | --- | --- | --- |
-| 1 | Creating an experiment is not discoverable | Must | Yes, [#6](../../issues/6) |
-| 2 | Sortable columns have no resting affordance | Must | Yes, [#7](../../issues/7) |
-| 3 | The model picker does not confirm a selection | Must | Yes, [#8](../../issues/8) |
-| 4 | No URL routing, Back leaves the application | Should | Yes, [#17](../../issues/17) |
-| 5 | Changing status requires the full edit form | Should | Yes, [#18](../../issues/18) |
-| 6 | Pagination sits below the fold | Should | [#19](../../issues/19) |
-| 7 | No grouping except by status | Should | [#21](../../issues/21) |
-| 8 | Alignment and spacing on the runs filter toggle | Should | Yes, [#11](../../issues/11) |
-| 9 | Reproduced and not reproduced look alike | Should | Yes, [#20](../../issues/20) |
-| 10 | Getting in takes more work than it should | Could | [#28](../../issues/28) |
-| 11 | Search does not tolerate imperfect recall | Could | [#29](../../issues/29) |
-| 12 | Users prefer abandoning to deleting | Could | Yes, with [#18](../../issues/18) |
-| 13 | No guidance on a good title or question | Could | [#30](../../issues/30) |
-| 14 | Concluded experiments offer meaningless edits | Could | [#31](../../issues/31) |
-| 15 | No loading state on filter changes | Could | [#32](../../issues/32) |
-| 16 | No visualisation of run metrics | Would | [#33](../../issues/33) |
+| #   | Issue                                           | Priority | Shipped                          |
+| --- | ----------------------------------------------- | -------- | -------------------------------- |
+| 1   | Creating an experiment is not discoverable      | Must     | Yes, [#6](../../issues/6)        |
+| 2   | Sortable columns have no resting affordance     | Must     | Yes, [#7](../../issues/7)        |
+| 3   | The model picker does not confirm a selection   | Must     | Yes, [#8](../../issues/8)        |
+| 4   | No URL routing, Back leaves the application     | Should   | Yes, [#17](../../issues/17)      |
+| 5   | Changing status requires the full edit form     | Should   | Yes, [#18](../../issues/18)      |
+| 6   | Pagination sits below the fold                  | Should   | [#19](../../issues/19)           |
+| 7   | No grouping except by status                    | Should   | [#21](../../issues/21)           |
+| 8   | Alignment and spacing on the runs filter toggle | Should   | Yes, [#11](../../issues/11)      |
+| 9   | Reproduced and not reproduced look alike        | Should   | Yes, [#20](../../issues/20)      |
+| 10  | Getting in takes more work than it should       | Could    | [#28](../../issues/28)           |
+| 11  | Search does not tolerate imperfect recall       | Could    | [#29](../../issues/29)           |
+| 12  | Users prefer abandoning to deleting             | Could    | Yes, with [#18](../../issues/18) |
+| 13  | No guidance on a good title or question         | Could    | [#30](../../issues/30)           |
+| 14  | Concluded experiments offer meaningless edits   | Could    | [#31](../../issues/31)           |
+| 15  | No loading state on filter changes              | Could    | [#32](../../issues/32)           |
+| 16  | No visualisation of run metrics                 | Would    | [#33](../../issues/33)           |
 
 Every **Must** shipped, along with four of the six Shoulds. The two left are #19 and #21.
 
@@ -483,6 +545,115 @@ Three further pieces of work are not single numbered study issues: the keyboard 
 reader audit ([#9](../../issues/9), [#10](../../issues/10)), the shared control palette
 ([#12](../../issues/12)), and attaching runs to experiments by id, which no participant
 raised and which is described under Experiments below.
+
+## Design
+
+### Hierarchy, and what the eye reaches first
+
+Both list screens read in the same order, top left first: the one action you came to
+perform, then the way to find a record that already exists, then the way to narrow the
+list, then the records.
+
+| Order | Experiments                       | Runs                       |
+| ----- | --------------------------------- | -------------------------- |
+| 1     | `+ New experiment`, filled accent | `+ Log run`, filled accent |
+| 2     | Search                            | Search                     |
+| 3     | Status chips                      | Reproduced chips           |
+| 4     | The list                          | The table                  |
+
+That is also the DOM order, so the tab sequence and the visual sequence are the same
+sequence rather than two orders that happen to agree.
+
+It did not start that way. Through Project 3 both toolbars ran filter, then search, then
+the primary action, which put the one filled button on the screen at the far right, last in
+reading order and last in the tab order. The two screens also disagreed with each other, so
+the button moved when you switched sections. The create button and the search box stay
+adjacent through the change, because the study found all three participants typing into
+search when they meant to create.
+
+One salient element per screen is the rule the palette already enforces: the filled accent
+button is the only filled accent thing on the page, so there is nothing for it to compete
+with.
+
+### Spacing, and making the table fit
+
+Every margin, gap and padding value comes from a four pixel scale declared in
+`tokens.css`, and nothing uses a value off it. Every control that can share a row is at
+least `--control-height`, 44px, which is what lets a button, an input and a filter chip
+line up on one edge instead of each sitting at its own height.
+
+The runs table did not fit. Eleven columns of figures needed 1,412px inside a container
+capped at 1,006px, so it overflowed by 406px at **every** window width: widening the
+browser did nothing, because the cap was a max-width and not the window. Loss, the
+duration and both row actions sat off the right edge behind a horizontal scrollbar that
+nothing advertised. Four changes fixed it:
+
+- The runs route gets a wider container than the rest of the app, 1,360px. A reading
+  measure is for prose, and a table is not prose.
+- Cell padding is one step tighter horizontally than vertically, because eleven columns
+  multiply every horizontal value by eleven.
+- `Duration (min)`, the widest header, became `Minutes`.
+- Run titles break anywhere, like the model identifiers below them already did. A single
+  experiment named after a Hugging Face model was setting the width of the whole table.
+
+It now fits with nothing cut off at 1440px and at 1280px. Below that it still scrolls,
+because eleven columns genuinely do not fit a narrow window, so the scroll container
+carries a gradient at whichever edge has more content behind it. That cue is the part that
+was missing before, not the scrolling.
+
+### Why this palette
+
+The application is a lab notebook. Someone opens it to read numbers they are going to make
+a decision on, so the palette is built to keep colour out of the way of the data.
+
+- The page is warm off white (`#fbfaf8`) rather than pure white, and cards sit on `#ffffff`.
+  The one step of brightness is what separates a record from the page without a drop shadow
+  or a heavy border competing with the figures inside it.
+- Exactly one accent (`#2b50d8`) carries every confirming action, the current sort direction
+  and the focus ring. Because it appears nowhere else, a blue element on screen always means
+  "this is the thing you act on or the thing you are on".
+- Exactly one danger colour (`#b3261e`) carries every destructive action. It is outlined in a
+  list row and filled only inside the confirmation dialog, so the irreversible version of the
+  button looks different from the one that merely asks.
+- The four experiment statuses have their own colours, but the status is always written out
+  as text as well. Hue is a second channel, never the only one, so the list still reads under
+  colour blindness and in forced-colours mode.
+
+### Typography
+
+Three families, each with one job, none of them a browser default.
+
+| Family            | Token            | Where it is used                                     |
+| ----------------- | ---------------- | ---------------------------------------------------- |
+| Space Grotesk 600 | `--font-heading` | The wordmark, every `h1` and `h2`, the sign in title |
+| Inter 400/500     | `--font-body`    | Body text and every control                          |
+| IBM Plex Mono 400 | `--font-mono`    | Figures and model identifiers                        |
+
+**Why this pairing.** Inter was drawn for user interfaces at small sizes, with open
+apertures and a tall x-height, which is what keeps a dense table legible. Space Grotesk is a
+geometric grotesque with much more character in its letterforms: the single storey `a`, the
+flat-sided `G`. Setting headings in it means a heading reads as a heading from its shape
+rather than only from being larger, so the type scale can stay narrow. Those two carry
+contrast without clashing, because neither is a serif and both are built on the same
+rectangular skeleton.
+
+**Why a third face for numbers.** Every figure in the runs table (learning rate, batch size,
+epochs, seed, accuracy, loss, duration) is monospaced and right aligned, so a column of
+accuracies lines up on the decimal point and reads as magnitudes rather than as eight
+unrelated strings. Model identifiers like `distilbert-base-uncased` get the same face for a
+different reason: in a monospace, a misread character in an identifier you are about to copy
+is much harder to make.
+
+**The scale is five sizes**, declared as tokens in `client/src/styles/tokens.css` and used
+nowhere else: `2rem` for the page title, `1.25rem` for section headings, `1rem` for body,
+`0.9375rem` for secondary text and table figures, `0.8125rem` for captions. Weights are just
+as restricted: four across the three families, and writing this section is what found the
+fifth. Space Grotesk 500 was being downloaded and never set on anything, so the font request
+now asks for 600 alone.
+
+**Nothing depends on the fonts arriving.** Each stack ends in a system fallback
+(`system-ui`, `ui-monospace`) and the Google Fonts link is `display=swap`, so text paints
+immediately in the fallback instead of sitting invisible while a font loads.
 
 ## Accessibility
 
@@ -505,30 +676,12 @@ written, and the ratio is recorded next to it in the file.
   clickable `div` elements anywhere in the client.
 - Animation is guarded by `prefers-reduced-motion`.
 
-### Why this palette
-
-The application is a lab notebook. Someone opens it to read numbers they are going to make
-a decision on, so the palette is built to keep colour out of the way of the data.
-
-- The page is warm off white (`#fbfaf8`) rather than pure white, and cards sit on `#ffffff`.
-  The one step of brightness is what separates a record from the page without a drop shadow
-  or a heavy border competing with the figures inside it.
-- Exactly one accent (`#2b50d8`) carries every confirming action, the current sort direction
-  and the focus ring. Because it appears nowhere else, a blue element on screen always means
-  "this is the thing you act on or the thing you are on".
-- Exactly one danger colour (`#b3261e`) carries every destructive action. It is outlined in a
-  list row and filled only inside the confirmation dialog, so the irreversible version of the
-  button looks different from the one that merely asks.
-- The four experiment statuses have their own colours, but the status is always written out
-  as text as well. Hue is a second channel, never the only one, so the list still reads under
-  colour blindness and in forced-colours mode.
-- Numbers are set in IBM Plex Mono so digits align in a column and magnitudes can be compared
-  down the page rather than read one at a time.
-
 ### Audit results
 
 Audited on 8 December 2026 with axe-core 4.14.1 and Lighthouse 13.7.0, driven over the
-Chrome DevTools Protocol.
+Chrome DevTools Protocol, and axe re-run on 9 December against the reordered toolbars and
+the widened runs table. Both passes were run against the production build rather than the
+dev server, since the two have produced different bundles here before.
 
 | State                           | axe violations |
 | ------------------------------- | -------------- |
@@ -573,12 +726,17 @@ justify.
 The professor asked that each student write the full stack for their own stories rather
 than splitting the work into a frontend half and a backend half. We did it that way.
 
-|                      | Collection    | Server                                                                                            | Client                                                                                                                                       |
-| -------------------- | ------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mayank Tamakuwala    | `experiments` | `db/experiments.js`, `routes/experiments.js`, `validate.js`, auth and sessions, `scripts/seed.js` | `ExperimentList`, `ExperimentRow`, `ExperimentForm`, `ModelPicker`, `StatusFilter`, `Pagination`, `ConfirmDialog`, `SignInForm`, `AppHeader` |
-| Varshith Sai Pothula | `runs`        | `db/runs.js`, `routes/runs.js`, `validate-runs.js`, `scripts/seed-runs.js`                        | `RunsPage`, `RunTable`, `RunRow`, `RunForm`, `ReproducedFilter`, `ConfirmDeleteDialog`, `useRuns`                                            |
+|                      | Collection    | Server                                                                                            | Client                                                                                                                                                                            |
+| -------------------- | ------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mayank Tamakuwala    | `experiments` | `db/experiments.js`, `routes/experiments.js`, `validate.js`, auth and sessions, `scripts/seed.js` | `ExperimentList`, `ExperimentRow`, `ExperimentForm`, `ModelPicker`, `ExperimentPicker`, `StatusFilter`, `Pagination`, `ConfirmDialog`, `SortIndicator`, `SignInForm`, `AppHeader` |
+| Varshith Sai Pothula | `runs`        | `db/runs.js`, `routes/runs.js`, `validate-runs.js`, `scripts/seed-runs.js`                        | `RunsPage`, `RunTable`, `RunRow`, `RunForm`, `ReproducedFilter`, `ConfirmDeleteDialog`, `useRuns`                                                                                 |
 
 The model catalog is shared reference data that both halves read and neither writes.
+
+That split held cleanly through Project 3. Project 4's design, accessibility and usability
+work does not respect it, because the problems the study found do not: the sort affordance
+and the experiment picker are listed above under the person who wrote them, but they live
+in the runs half. `git log --follow <file>` is the authority on any individual file.
 
 ## Known limitations
 
@@ -588,8 +746,14 @@ The model catalog is shared reference data that both halves read and neither wri
 - **There is one shared demo account.** That is deliberate for a project a grader will open
   without registering, but it means anyone signed in as `demo` can edit the same records.
 - **No password reset and no email.** Accounts are username and password only.
-- **The two seed scripts are separate.** `npm run seed` does not populate runs. The runs
-  script has to be run on its own, as documented above.
+- **The runs table scrolls sideways below about 1280px.** Eleven columns of figures do not
+  fit a narrow window. The scroll container shows a gradient at whichever edge has content
+  behind it, but a column is still a scroll away rather than on screen.
+- **The two seed scripts are separate, and the order is now load bearing.** `npm run seed`
+  does not populate runs, and the runs script has to be run on its own. It can no longer
+  invent an experiment name to attach a run to, so against an account with no experiments it
+  exits with `No experiments found for this account. Run npm run seed first.` rather than
+  writing records that point nowhere.
 
 ## Design document
 

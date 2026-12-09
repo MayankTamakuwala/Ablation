@@ -28,6 +28,8 @@ function applyStatus(page, id, from, to) {
   };
 }
 
+// No propTypes: ExperimentList takes no props. It is a route element, so its
+// inputs are the session cookie and its own state, not anything a parent passes.
 export default function ExperimentList() {
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
@@ -235,13 +237,25 @@ export default function ExperimentList() {
   return (
     <>
       <div className={styles.controls}>
-        <StatusFilter value={status} counts={page.counts} onChange={setStatus} />
+        {/* Reading order is the hierarchy: the one thing you came here to do,
+            then the way to find something that already exists, then the way to
+            narrow it, then the records. Create used to sit last on this row,
+            which put the primary action at the far right of the screen behind
+            every filter chip.
 
-        {/* Search and create are deliberately one group. In the usability
-            study all three participants reached for the search box when they
-            meant to create a record, so the two stay side by side and wrap
-            together rather than drifting onto separate rows. */}
-        <div className={styles.searchGroup}>
+            Search and create stay side by side. In the usability study all
+            three participants reached for the search box when they meant to
+            create a record, so separating them would reintroduce the problem
+            that pairing them solved. */}
+        <div className={styles.actionRow}>
+          <button
+            type="button"
+            className={styles.newButton}
+            onClick={() => setEditing("new")}
+          >
+            + New experiment
+          </button>
+
           <label className="visuallyHidden" htmlFor={searchId}>
             Search experiments
           </label>
@@ -253,15 +267,9 @@ export default function ExperimentList() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-
-          <button
-            type="button"
-            className={styles.newButton}
-            onClick={() => setEditing("new")}
-          >
-            + New experiment
-          </button>
         </div>
+
+        <StatusFilter value={status} counts={page.counts} onChange={setStatus} />
       </div>
 
       {error && (

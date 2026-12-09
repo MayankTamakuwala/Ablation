@@ -11,6 +11,15 @@
   padding: var(--space-6) var(--space-4);
 }
 
+/* The runs table is eleven columns of figures and it does not fit the measure
+   the rest of the app is set to: at 1040px it overflowed by 406px at every
+   window width, which put Loss, Duration and both row actions off screen
+   behind a horizontal scroll nothing advertised. The reading measure is for
+   prose; a table is not prose. */
+.mainWide {
+  max-width: 1360px;
+}
+
 .title {
   font-size: var(--text-title);
   margin-bottom: var(--space-2);

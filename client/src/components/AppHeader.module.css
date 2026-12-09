@@ -23,37 +23,45 @@
   gap: var(--space-4);
 }
 
-/* The nav items are links, so the browser's link chrome is removed: the
-   underline is dropped here and kept for hover, where it is an affordance
-   rather than permanent decoration. Sign out is the only thing in the header
-   that stays underlined at rest, which is what keeps it distinguishable.
+/* The nav items are links, so the browser's link chrome is removed and the
+   rule underneath each one replaces it. The rule is always in the box, just
+   transparent when the section is not current, so nothing moves when the
+   current section changes. Sign out is the only thing in the header that
+   stays underlined at rest, which is what keeps it distinguishable.
    inline-flex is what lets the mobile min-height below apply at all, since
    min-height does nothing on an inline element.
-   This sits before .navItem and .navItemMuted so their font and colour win. */
+   This sits before .navItem and .navItemMuted so their colour and rule win. */
 .navButton {
   display: inline-flex;
   align-items: center;
-  padding: 0;
+  padding: 0 0 var(--space-1);
   font: inherit;
   color: var(--ink);
   background: none;
   border: none;
+  border-bottom: 2px solid transparent;
   text-decoration: none;
   cursor: pointer;
 }
 
-.navButton:hover {
-  text-decoration: underline;
-}
-
+/* The current section. NavLink also sets aria-current="page" here, so the
+   rule and the colour are reinforcing something a screen reader is told
+   outright rather than being the only signal. */
 .navItem {
   font-size: var(--text-secondary);
   font-weight: 500;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 .navItemMuted {
   font-size: var(--text-secondary);
   color: var(--ink-muted);
+}
+
+.navItemMuted:hover {
+  color: var(--ink);
+  border-bottom-color: var(--line-control);
 }
 
 .spacer {
