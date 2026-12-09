@@ -15,6 +15,19 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   root: "client",
 
+  // React must appear in the bundle exactly once. `root` is client/, so Node
+  // resolution starts there, and anything left in client/node_modules wins over
+  // the real install at the repository root. Vercel restores a build cache
+  // between deployments and `npm ci` only clears the root node_modules, so a
+  // stale copy from before the two package.json files were merged survived
+  // there and got bundled alongside the real one. Two Reacts means react-dom
+  // sets the hook dispatcher on one copy while BrowserRouter reads it from the
+  // other, which is null, and the client throws before it mounts. dedupe forces
+  // every one of these to resolve to the root install whatever else is present.
+  resolve: {
+    dedupe: ["react", "react-dom", "react-router", "react-router-dom"],
+  },
+
   plugins: [react()],
 
   server: {
