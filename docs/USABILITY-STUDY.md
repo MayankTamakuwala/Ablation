@@ -746,16 +746,25 @@ getting in was more work than it should be.
 Replication count across the three participants is given for each issue, since that is what
 separates a real defect from one person's preference.
 
-**Implementation status.** None of these changes have been made yet. The application code
-was frozen on 2026-11-15 for the Project 3 submission and has not been modified since,
-which is verifiable from the repository history:
+**Implementation status.** This section was written before the Project 4 iteration and
+updated after it. Each issue records what was actually built under "Was it implemented?
+How?", with links to the tracking issue and the pull request that carried it.
+
+| Priority | Issues | Shipped |
+| --- | --- | --- |
+| Must | 3 | 3 |
+| Should | 6 | 4 |
+| Could | 6 | 1 |
+| Would | 1 | 0 |
+
+Every Must shipped. The two Should items left are Issue 6 and Issue 7.
+
+The Project 3 code froze at `3482adf` on 2026-11-15 and the Project 4 work starts at
+`33cbad4`, so everything this iteration changed is listed by:
 
 ```
-git log --oneline 3482adf..HEAD -- . ':(exclude)README.md'
+git log --oneline 33cbad4~1..main
 ```
-
-returns nothing. This report is the input to the Project 4 iteration rather than a record
-of it, so each item below states the intended change and its current status.
 
 ## Issue 1: "Recording" an experiment is not discoverable
 
@@ -772,8 +781,7 @@ call to action when a search returns nothing ("No experiments match. Create one?
 reconsider the label, since "New experiment" may not read as "write down what I am about to
 do."
 **Priority:** **Must**
-**Was it implemented? How?** Not yet. First change planned for the Project 4 iteration: move New experiment adjacent to the search field so the two read as a pair, and add an empty-state call to action when a search returns nothing.
-
+**Was it implemented? How?** Yes, issue [#6], merged in PR [#37]. New experiment now sits in the same group as the search box, so the two wrap together instead of drifting onto separate rows, and the empty state offers creation directly. That covers the exact dead end the study found: a search returning nothing now presents the action the participant was actually reaching for.
 ## Issue 2: Sortable columns have no resting-state affordance
 
 **Raised by:** P3 as a task failure, P2 as explicit criticism
@@ -785,8 +793,7 @@ direct: "you have to somehow make it pop out."
 it to a direction arrow once a sort is applied. Sorting is also the only route to the
 answer T4 asks for, so this failure is not cosmetic.
 **Priority:** **Must**
-**Was it implemented? How?** Not yet. Planned for the Project 4 iteration: a neutral unsorted indicator on every sortable header at rest, switching to a direction arrow once a sort is applied.
-
+**Was it implemented? How?** Yes, issue [#7], merged in PR [#37]. A `SortIndicator` draws a neutral double arrow on every sortable header at rest in `--ink-muted` (5.75:1), and one arrowhead switches to `--accent` once a sort is applied. The affordance no longer depends on hover, which is what P3 never discovered.
 ## Issue 3: The model picker does not confirm a selection
 
 **Raised by:** P3
@@ -798,8 +805,7 @@ feedback on it blocks the form's most distinctive interaction.
 rendered as a filled token or with a confirmation affordance, clearly different from
 placeholder text.
 **Priority:** **Must**
-**Was it implemented? How?** Not yet. Planned for the Project 4 iteration: render the chosen model as a filled token, visibly distinct from placeholder text.
-
+**Was it implemented? How?** Yes, issue [#8], merged in PR [#37]. The chosen model renders as a bordered token in the accent colour under a Selected label, replacing the muted caption text that P3 said was "blending in with the whole thing". An always-present `aria-live` region announces both choosing and clearing.
 ## Issue 4: No URL routing, the browser back button leaves the application
 
 **Raised by:** P2, diagnosed from behaviour alone
@@ -809,8 +815,7 @@ nothing can be linked or bookmarked.
 single experiment. Also removes the "no deep links" caveat in the README.
 **Priority:** **Should**. No participant failed a task because of it, which is why it sits
 below the three above, but it is the most structural item on the list.
-**Was it implemented? How?** Not yet. Scheduled after the three Must items. It touches every view and is the largest structural change on this list.
-
+**Was it implemented? How?** Yes, issue [#17], merged in PR [#38]. React Router, with `/experiments` and `/runs` as real routes. Back and forward move between sections instead of leaving the application, either section can be bookmarked, and signing in lands on the path originally requested rather than redirecting to a default.
 ## Issue 5: Changing status requires opening the full edit form
 
 **Raised by:** P1
@@ -818,8 +823,7 @@ below the three above, but it is the most structural item on the list.
 specific that status is the only action worth surfacing on the row.
 **Change:** Inline status control on each row that updates without opening the form.
 **Priority:** **Should**
-**Was it implemented? How?** Not yet. Depends on a row-level action menu, which will also carry the abandon option from Issue 12.
-
+**Was it implemented? How?** Yes, issue [#18], merged in PR [#43]. Status is a native select on each row, so it changes without opening the edit form and works from the keyboard and a screen reader without a custom control. The update is optimistic, the filter chip counts move with it, and a server rejection rolls the row back and shows the error.
 ## Issue 6: Lists are longer than the viewport, pagination sits below the fold
 
 **Raised by:** P1 and P2 independently
@@ -828,8 +832,7 @@ page change.
 **Change:** Constrain list height to the viewport with internal scrolling, or repeat the
 pagination control above the list. P2 suggested a windowed list.
 **Priority:** **Should**
-**Was it implemented? How?** Not yet. Planned as a CSS-only change: constrain list height to the viewport with internal scrolling.
-
+**Was it implemented? How?** Not in this iteration. Tracked as issue [#19] and still open. It was ranked below the three Must items and the structural work on routing and the experiment reference, and no participant failed a task because of it.
 ## Issue 7: No way to group experiments except by status
 
 **Raised by:** P3 twice, P2 as a request for labels
@@ -839,8 +842,7 @@ is trying to do; P2 wanted free-form labels to cross-reference runs across confi
 labels. Also rename the "Search labels" placeholder on the runs page, which set P2's
 expectation of tagging in the first place.
 **Priority:** **Should**
-**Was it implemented? How?** Not yet. First step planned is filtering by base model and dataset, which reuses the existing filter mechanism. Free-form labels are deferred.
-
+**Was it implemented? How?** Not in this iteration. Tracked as issue [#21] and still open. It is the largest of the remaining Should items, since grouping by model or dataset needs a second filter axis in both the API and the list, and free-form labels would need a new field on the record.
 ## Issue 8: Alignment and spacing on the runs filter toggle
 
 **Raised by:** P2
@@ -849,8 +851,7 @@ uneven gaps.
 **Change:** Normalise sizes and spacing across the toggle group.
 **Priority:** **Should**. Project 4 awards 10 points for "everything properly aligned and
 spaced", flagged by a participant with professional front-end experience.
-**Was it implemented? How?** Not yet. Planned as part of a general spacing pass, since Project 4 grades alignment and spacing directly.
-
+**Was it implemented? How?** Yes, issue [#11], merged in PR [#37]. Measuring first showed the problem was wider than reported: the chips were uniform at 36px but mismatched against 40.5px search and buttons, and the two filter groups had drifted into separate components at 29.5px and 36px. A shared `--control-height` of 44px and one `.chip` definition in `controls.module.css` now serve both groups, so they cannot drift apart again.
 ## Issue 9: Reproduced and not reproduced are not distinguishable at a glance
 
 **Raised by:** P2
@@ -860,8 +861,7 @@ design deliberately spells status out in text rather than relying on hue, so tha
 survives colour blindness and forced-colours mode. The fix must add colour alongside the
 text, never replace the text with colour.
 **Priority:** **Should**
-**Was it implemented? How?** Not yet. Planned alongside Issue 8. The text label stays and colour is added to it, never substituted for it.
-
+**Was it implemented? How?** Yes, issue [#20], merged in PR [#43]. Reproduced rows carry an outlined badge in a green measuring 9.28:1 and not reproduced stays quiet muted text, with the word spelled out in both cases, so colour reinforces the label rather than replacing it. The border uses `currentColor` so the badge survives forced-colours mode. The column also moved from last to second: it sat in a table wider than its scroll region and was clipped by 171px at every viewport width, so it could not be seen at all without scrolling sideways.
 ## Issue 10: Getting into the product is more work than it should be
 
 **Raised by:** P2 and P3, both as their first reaction
@@ -870,8 +870,7 @@ a query parameter; P3 asked for OAuth sign-in.
 **Change:** A one-click demo sign-in is the cheap version and addresses both. Third party
 auth is a much larger change.
 **Priority:** **Could**
-**Was it implemented? How?** Not yet. Deferred. A one-click demo sign-in is the affordable version if time allows. Third party auth is out of scope for this iteration.
-
+**Was it implemented? How?** Not in this iteration. Tracked as issue [#28] and still open. Third party sign in stays out of scope; the affordable version is a one-click demo sign in.
 ## Issue 11: Search does not tolerate imperfect recall
 
 **Raised by:** P3
@@ -881,8 +880,7 @@ nothing. P3: "you don't always remember what you're looking for."
 **Change:** Tolerant matching, or visible guidance about which fields are searched so a
 failed search is interpretable.
 **Priority:** **Could**
-**Was it implemented? How?** Not yet. Deferred, and likely limited to stating which fields are searched rather than implementing tolerant matching.
-
+**Was it implemented? How?** Not in this iteration. Tracked as issue [#29] and still open. Tolerant matching is a larger change than it appears, since it needs either a text index or a trigram comparison rather than the current escaped-substring regex.
 ## Issue 12: Users prefer abandoning to deleting
 
 **Raised by:** P1
@@ -893,8 +891,7 @@ is not."
 **Change:** Offer abandon alongside delete at the point of removal, so the non-destructive
 option is presented rather than recalled. Folds into Issue 5.
 **Priority:** **Could**
-**Was it implemented? How?** Not yet. Folds into Issue 5 and will ship with it.
-
+**Was it implemented? How?** Yes, with issue [#18] in PR [#43], as planned. The delete confirmation now offers Abandon instead beside Delete, with a line explaining that abandoning keeps the experiment and its runs and marks it as no longer pursued. The non-destructive option is presented at the moment of the decision rather than left to be recalled, which is what P1 did unaided.
 ## Issue 13: No guidance on what a good title or question looks like
 
 **Raised by:** P3
@@ -904,8 +901,7 @@ question at 500, but nothing in the form communicates expectations before the us
 **Change:** Placeholder examples in both fields, and a visible character count as the limit
 is approached.
 **Priority:** **Could**
-**Was it implemented? How?** Not yet. Planned as placeholder examples in both fields plus a visible character count near the limit. Low cost, so likely to ship alongside the Must items.
-
+**Was it implemented? How?** Not in this iteration. Tracked as issue [#30] and still open.
 ## Issue 14: Editing a concluded experiment offers meaningless changes
 
 **Raised by:** P2
@@ -913,16 +909,14 @@ is approached.
 "Isn't this experiment already ran? So how can I change the model again here?"
 **Change:** Disable or warn on fields that cannot sensibly change once status is concluded.
 **Priority:** **Could**
-**Was it implemented? How?** Not yet. Deferred pending a decision on whether concluded records should be locked outright or only warned about.
-
+**Was it implemented? How?** Not in this iteration. Tracked as issue [#31] and still open. The question of whether a concluded experiment should be locked outright or only warned about is still unresolved.
 ## Issue 15: No loading state on filter changes
 
 **Raised by:** P2
 **Issue:** Content shrinks and re-expands on each filter change instead of holding shape.
 **Change:** Skeleton placeholders that preserve layout while the request is in flight.
 **Priority:** **Could**
-**Was it implemented? How?** Not yet. Deferred. Purely a polish item with no task impact observed.
-
+**Was it implemented? How?** Not in this iteration. Tracked as issue [#32] and still open.
 ## Issue 16: No visualisation of run metrics
 
 **Raised by:** P2
@@ -931,9 +925,43 @@ read a table.
 **Change:** A chart view on the runs section.
 **Priority:** **Would**. Largest item here and the natural headline feature for a future
 iteration.
-**Was it implemented? How?** Not yet. Out of scope for this iteration, and recorded as the headline candidate for future work.
+**Was it implemented? How?** Not in this iteration. Tracked as issue [#33] and still open, and it remains the headline candidate for future work.
 
 ---
+
+# Changes beyond the study
+
+Two pieces of Project 4 work are not in the list above, because no participant raised them.
+They are recorded here so the iteration is not read as only what the sessions produced.
+
+## A run had no actual link to an experiment
+
+Found while reviewing the data model rather than in a session. A run named its experiment
+with a free text label, and nothing connected that string to the experiments collection:
+there was no `experimentId` anywhere in the codebase. Typing a name that did not exist
+created an orphan run silently, renaming an experiment detached every run on it, and an
+experiment never showed its runs, so even a correct label bought nothing.
+
+The demo data hid this, because the seed script copies real experiment titles. Of the 1,102
+runs in the account, the only two that a person had actually typed were both orphans, and
+one of them was named `usability-typo`.
+
+A run now references an experiment by id, chosen through an autocomplete over the user's own
+experiments, and the server stamps the experiment's title onto the run so the two cannot
+disagree. Renaming relabels the runs, and deleting cascades, with the dialog stating how
+many runs will go first and offering Abandon instead beside it. Merged in PR [#43].
+
+The third problem is only half addressed. The runs API accepts an `experimentId` filter, so
+listing one experiment's runs is now possible, but no screen offers that navigation yet. An
+experiment still does not show its runs in the interface.
+
+## Accessibility beyond what the sessions covered
+
+No participant used assistive technology, so the sessions could not surface keyboard or
+screen reader defects. These were audited separately against the Project 4 rubric: a
+keyboard-only pass over every screen, and axe-core and Lighthouse runs across five
+application states. Merged as issues [#9] and [#10] in PR [#38]. The results are in the
+repository README rather than repeated here.
 
 # Protocol notes and limitations
 
@@ -987,3 +1015,24 @@ Recorded honestly, because they affect how the results above should be read.
    ratings are reported above rather than statistics. No significance is claimed and no
    percentage is given, because a sample of three can expose most usability problems and
    cannot say how common any of them is.
+
+[#6]: https://github.com/MayankTamakuwala/Ablation/issues/6
+[#7]: https://github.com/MayankTamakuwala/Ablation/issues/7
+[#8]: https://github.com/MayankTamakuwala/Ablation/issues/8
+[#11]: https://github.com/MayankTamakuwala/Ablation/issues/11
+[#17]: https://github.com/MayankTamakuwala/Ablation/issues/17
+[#18]: https://github.com/MayankTamakuwala/Ablation/issues/18
+[#19]: https://github.com/MayankTamakuwala/Ablation/issues/19
+[#20]: https://github.com/MayankTamakuwala/Ablation/issues/20
+[#21]: https://github.com/MayankTamakuwala/Ablation/issues/21
+[#28]: https://github.com/MayankTamakuwala/Ablation/issues/28
+[#29]: https://github.com/MayankTamakuwala/Ablation/issues/29
+[#30]: https://github.com/MayankTamakuwala/Ablation/issues/30
+[#31]: https://github.com/MayankTamakuwala/Ablation/issues/31
+[#32]: https://github.com/MayankTamakuwala/Ablation/issues/32
+[#33]: https://github.com/MayankTamakuwala/Ablation/issues/33
+[#37]: https://github.com/MayankTamakuwala/Ablation/pull/37
+[#38]: https://github.com/MayankTamakuwala/Ablation/pull/38
+[#43]: https://github.com/MayankTamakuwala/Ablation/pull/43
+[#9]: https://github.com/MayankTamakuwala/Ablation/issues/9
+[#10]: https://github.com/MayankTamakuwala/Ablation/issues/10
