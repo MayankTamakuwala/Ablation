@@ -464,23 +464,25 @@ privately for grading instead.
 | 2 | Sortable columns have no resting affordance | Must | Yes, [#7](../../issues/7) |
 | 3 | The model picker does not confirm a selection | Must | Yes, [#8](../../issues/8) |
 | 4 | No URL routing, Back leaves the application | Should | Yes, [#17](../../issues/17) |
-| 5 | Changing status requires the full edit form | Should | [#18](../../issues/18) |
+| 5 | Changing status requires the full edit form | Should | Yes, [#18](../../issues/18) |
 | 6 | Pagination sits below the fold | Should | [#19](../../issues/19) |
 | 7 | No grouping except by status | Should | [#21](../../issues/21) |
 | 8 | Alignment and spacing on the runs filter toggle | Should | Yes, [#11](../../issues/11) |
-| 9 | Reproduced and not reproduced look alike | Should | [#20](../../issues/20) |
+| 9 | Reproduced and not reproduced look alike | Should | Yes, [#20](../../issues/20) |
 | 10 | Getting in takes more work than it should | Could | [#28](../../issues/28) |
 | 11 | Search does not tolerate imperfect recall | Could | [#29](../../issues/29) |
-| 12 | Users prefer abandoning to deleting | Could | |
+| 12 | Users prefer abandoning to deleting | Could | Yes, with [#18](../../issues/18) |
 | 13 | No guidance on a good title or question | Could | [#30](../../issues/30) |
 | 14 | Concluded experiments offer meaningless edits | Could | [#31](../../issues/31) |
 | 15 | No loading state on filter changes | Could | [#32](../../issues/32) |
 | 16 | No visualisation of run metrics | Would | [#33](../../issues/33) |
 
-Every **Must** shipped. Two further pieces of work came out of the study indirectly rather
-than from a single numbered issue: the keyboard and screen reader audit
-([#9](../../issues/9), [#10](../../issues/10)) and the shared control palette
-([#12](../../issues/12)), both described under Accessibility below.
+Every **Must** shipped, along with four of the six Shoulds. The two left are #19 and #21.
+
+Three further pieces of work are not single numbered study issues: the keyboard and screen
+reader audit ([#9](../../issues/9), [#10](../../issues/10)), the shared control palette
+([#12](../../issues/12)), and attaching runs to experiments by id, which no participant
+raised and which is described under Experiments below.
 
 ## Accessibility
 
