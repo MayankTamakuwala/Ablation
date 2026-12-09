@@ -9,7 +9,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(20 24 31 / 45%);
+  background: var(--scrim);
 }
 
 .heading {
@@ -37,19 +37,8 @@
   gap: var(--space-3);
 }
 
-/* Destructive actions are filled only inside a confirmation, where the
-   decision has already been made deliberately. In the list row Delete is
-   outlined, so it never competes with the primary action. */
 .confirm {
-  composes: button from "../styles/controls.module.css";
-  color: var(--on-danger);
-  background: var(--danger);
-  border: 1px solid var(--danger);
-}
-
-.confirm:disabled {
-  opacity: 0.6;
-  cursor: progress;
+  composes: buttonDangerFilled from "../styles/controls.module.css";
 }
 
 .cancel {

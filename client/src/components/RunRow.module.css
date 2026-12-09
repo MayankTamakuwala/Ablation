@@ -49,33 +49,18 @@
   white-space: nowrap;
 }
 
-.edit,
-.delete {
-  min-height: 36px;
-  padding: var(--space-1) var(--space-3);
-  font: inherit;
-  font-size: var(--text-secondary);
-  background: var(--surface);
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-
+/* The same two buttons as on an experiment row, so they come from the same
+   place. Destructive actions are outlined in the row and filled only inside
+   the confirmation dialog. */
 .edit {
-  color: var(--ink);
-  border: 1px solid var(--line-control);
+  composes: buttonQuiet from "../styles/controls.module.css";
+  font-size: var(--text-secondary);
+  padding: var(--space-1) var(--space-3);
 }
 
-/* Destructive actions are outlined in the row and filled only inside the
-   confirmation dialog. */
 .delete {
+  composes: buttonDanger from "../styles/controls.module.css";
+  font-size: var(--text-secondary);
+  padding: var(--space-1) var(--space-3);
   margin-left: var(--space-2);
-  color: var(--danger);
-  border: 1px solid var(--danger);
-}
-
-@media (max-width: 640px) {
-  .edit,
-  .delete {
-    min-height: 44px;
-  }
 }

@@ -36,7 +36,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 36px;
+  min-height: var(--control-height);
   padding: 0 var(--space-1);
   font: inherit;
   color: inherit;
@@ -55,10 +55,4 @@
 .sortButtonActive {
   color: var(--ink);
   font-weight: 600;
-}
-
-@media (max-width: 640px) {
-  .sortButton {
-    min-height: 44px;
-  }
 }

@@ -25,19 +25,11 @@
 }
 
 .search {
-  font: inherit;
+  composes: input from "../styles/controls.module.css";
   font-size: var(--text-secondary);
-  color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
   min-width: 0;
   flex: 1;
-}
-
-.search:hover {
-  border-color: var(--ink-muted);
 }
 
 .list {
