@@ -16,6 +16,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "seed": "node --env-file=.env scripts/seed.js",
+    "backfill:runs": "node --env-file=.env scripts/backfill-run-experiments.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

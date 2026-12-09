@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import PropTypes from "prop-types";
+import ExperimentPicker from "./ExperimentPicker.jsx";
 import ModelPicker from "./ModelPicker.jsx";
 import runShape from "../lib/runShape.js";
 import styles from "./RunForm.module.css";
@@ -18,6 +19,9 @@ const NUMBER_FIELDS = [
 
 function toValues(run) {
   return {
+    // The id is what gets saved. The label is carried alongside it only so the
+    // picker can show the current experiment when an existing run is edited.
+    experimentId: run ? run.experimentId : "",
     experimentLabel: run ? run.experimentLabel : "",
     baseModel: run ? run.baseModel : "",
     learningRate: run ? String(run.learningRate) : "",
@@ -34,8 +38,8 @@ function toValues(run) {
 // Names the first empty required field, so the message says what to fix. The
 // server stays the authority on ranges and types.
 function firstMissing(values) {
-  if (values.experimentLabel.trim() === "") {
-    return "Experiment label is required";
+  if (values.experimentId === "") {
+    return "Experiment is required. Pick one of your experiments from the list.";
   }
 
   if (values.baseModel === "") {
@@ -48,7 +52,9 @@ function firstMissing(values) {
 
 function toPayload(values) {
   const payload = {
-    experimentLabel: values.experimentLabel.trim(),
+    // No label is sent. The server reads the experiment by id and stamps its
+    // title on the run, so the two can never disagree.
+    experimentId: values.experimentId,
     baseModel: values.baseModel,
     reproduced: values.reproduced,
   };
@@ -110,21 +116,18 @@ export default function RunForm({ run = null, onSubmit, onCancel }) {
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <h2 className={styles.heading}>{editing ? "Edit run" : "Log a run"}</h2>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor={idPrefix + "-label"}>
-          Experiment label <span aria-hidden="true">*</span>
-        </label>
-        <input
-          ref={labelRef}
-          id={idPrefix + "-label"}
-          className={styles.input}
-          type="text"
-          required
-          maxLength={120}
-          value={values.experimentLabel}
-          onChange={(event) => setField("experimentLabel", event.target.value)}
-        />
-      </div>
+      <ExperimentPicker
+        inputRef={labelRef}
+        value={values.experimentId}
+        label={values.experimentLabel}
+        onChange={(id, title) =>
+          setValues((current) => ({
+            ...current,
+            experimentId: id,
+            experimentLabel: title,
+          }))
+        }
+      />
 
       <ModelPicker
         value={values.baseModel}

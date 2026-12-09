@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 
 export default PropTypes.shape({
   _id: PropTypes.string.isRequired,
+  experimentId: PropTypes.string.isRequired,
   experimentLabel: PropTypes.string.isRequired,
   baseModel: PropTypes.string.isRequired,
   learningRate: PropTypes.number.isRequired,

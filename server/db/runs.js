@@ -7,11 +7,15 @@ async function runs() {
   return getCollection(COLLECTION);
 }
 
-function buildFilter(userId, { reproduced = "", search = "" }) {
+function buildFilter(userId, { reproduced = "", search = "", experimentId = "" }) {
   const filter = { userId };
 
   if (reproduced !== "") {
     filter.reproduced = reproduced;
+  }
+
+  if (experimentId) {
+    filter.experimentId = new ObjectId(experimentId);
   }
 
   if (search) {
@@ -27,6 +31,7 @@ export async function listRuns(
   {
     reproduced = "",
     search = "",
+    experimentId = "",
     sort = "createdAt",
     order = "desc",
     limit = 20,
@@ -34,7 +39,7 @@ export async function listRuns(
   } = {}
 ) {
   const collection = await runs();
-  const filter = buildFilter(userId, { reproduced, search });
+  const filter = buildFilter(userId, { reproduced, search, experimentId });
   const direction = order === "asc" ? 1 : -1;
   const [items, total] = await Promise.all([
     collection
@@ -86,6 +91,11 @@ export async function createRun(userId, fields) {
 
   const document = {
     userId,
+    // The reference, and the authority on which experiment this belongs to.
+    experimentId: new ObjectId(fields.experimentId),
+    // A copy of that experiment's title, kept in step by relabelRunsForExperiment
+    // whenever the title changes. It exists so listing, searching and sorting
+    // stay single collection reads instead of a join on every page.
     experimentLabel: fields.experimentLabel,
     baseModel: fields.baseModel,
     learningRate: fields.learningRate,
@@ -126,6 +136,51 @@ export async function deleteRun(userId, id) {
   const collection = await runs();
   const result = await collection.deleteOne({ _id: new ObjectId(id), userId });
   return result.deletedCount === 1;
+}
+
+/**
+ * Keep every run's cached label in step with its experiment's title.
+ *
+ * Without this the denormalised copy is just the old free text problem wearing
+ * a foreign key: rename an experiment and its runs keep advertising the name it
+ * used to have.
+ */
+export async function relabelRunsForExperiment(userId, experimentId, label) {
+  const collection = await runs();
+
+  const result = await collection.updateMany(
+    { userId, experimentId: new ObjectId(experimentId) },
+    { $set: { experimentLabel: label, updatedAt: new Date() } }
+  );
+
+  return result.modifiedCount;
+}
+
+export async function countRunsForExperiment(userId, experimentId) {
+  if (!ObjectId.isValid(experimentId)) {
+    return 0;
+  }
+
+  const collection = await runs();
+  return collection.countDocuments({ userId, experimentId: new ObjectId(experimentId) });
+}
+
+/**
+ * Runs cannot outlive the experiment they point at: a run whose experiment is
+ * gone is exactly the orphan this reference was added to make impossible.
+ */
+export async function deleteRunsForExperiment(userId, experimentId) {
+  if (!ObjectId.isValid(experimentId)) {
+    return 0;
+  }
+
+  const collection = await runs();
+  const result = await collection.deleteMany({
+    userId,
+    experimentId: new ObjectId(experimentId),
+  });
+
+  return result.deletedCount;
 }
 
 export async function countRuns(userId) {

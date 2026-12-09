@@ -9,6 +9,25 @@ import styles from "./ExperimentList.module.css";
 
 const EMPTY_COUNTS = { all: 0, planned: 0, running: 0, concluded: 0, abandoned: 0 };
 
+/**
+ * Move one experiment between statuses in an already loaded page.
+ *
+ * The filter chips carry counts, so changing a row's status without moving the
+ * counts with it would leave the chips disagreeing with the list in front of
+ * them. `all` is deliberately untouched: the row moved, it did not leave.
+ */
+function applyStatus(page, id, from, to) {
+  return {
+    ...page,
+    items: page.items.map((item) => (item._id === id ? { ...item, status: to } : item)),
+    counts: {
+      ...page.counts,
+      [from]: Math.max(0, (page.counts[from] || 0) - 1),
+      [to]: (page.counts[to] || 0) + 1,
+    },
+  };
+}
+
 export default function ExperimentList() {
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
@@ -30,7 +49,12 @@ export default function ExperimentList() {
 
   const [deleting, setDeleting] = useState(null);
   const [deleteError, setDeleteError] = useState("");
-  const [deleteBusy, setDeleteBusy] = useState(false);
+  // "" when idle, otherwise which dialog button is waiting on the server.
+  const [pending, setPending] = useState("");
+
+  const [statusError, setStatusError] = useState("");
+  // How many runs the pending delete would take with it. null until counted.
+  const [deletingRuns, setDeletingRuns] = useState(null);
 
   const searchId = useId();
 
@@ -79,10 +103,90 @@ export default function ExperimentList() {
     };
   }, [status, appliedSearch, skip, reloadToken]);
 
+  // Deleting an experiment now takes its runs with it, so the dialog has to be
+  // able to say how many before the decision is made, not after.
+  useEffect(() => {
+    if (!deleting) {
+      setDeletingRuns(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    request("/api/runs" + buildQuery({ experimentId: deleting._id, limit: 1 }))
+      .then((payload) => {
+        if (!cancelled) {
+          setDeletingRuns(payload.total);
+        }
+      })
+      .catch(() => {
+        // The count is extra context, not a precondition. Failing to get it
+        // leaves the dialog saying less rather than blocking the delete.
+        if (!cancelled) {
+          setDeletingRuns(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [deleting]);
+
   const filtering = status !== "" || appliedSearch !== "";
 
+  async function handleStatusChange(experiment, next) {
+    const previous = experiment.status;
+
+    if (next === previous) {
+      return;
+    }
+
+    // Shown first, reconciled after. A status change is a single field on a
+    // record already on screen, so waiting on the round trip would be the
+    // slowest part of an interaction the study found people repeat often.
+    setPage((current) => applyStatus(current, experiment._id, previous, next));
+    setStatusError("");
+
+    try {
+      await request("/api/experiments/" + experiment._id, {
+        method: "PUT",
+        body: { status: next },
+      });
+
+      // A row that no longer matches the active filter has to leave the list,
+      // and the totals move with it. That is the one case worth a refetch.
+      if (status !== "" && next !== status) {
+        setReloadToken((token) => token + 1);
+      }
+    } catch (problem) {
+      setPage((current) => applyStatus(current, experiment._id, next, previous));
+      setStatusError(problem.message);
+    }
+  }
+
+  async function handleAbandon() {
+    const experiment = deleting;
+
+    setPending("alternative");
+    setDeleteError("");
+
+    try {
+      await request("/api/experiments/" + experiment._id, {
+        method: "PUT",
+        body: { status: "abandoned" },
+      });
+
+      setDeleting(null);
+      setReloadToken((token) => token + 1);
+    } catch (problem) {
+      setDeleteError(problem.message);
+    } finally {
+      setPending("");
+    }
+  }
+
   async function handleDelete() {
-    setDeleteBusy(true);
+    setPending("confirm");
     setDeleteError("");
 
     try {
@@ -102,7 +206,7 @@ export default function ExperimentList() {
     } catch (problem) {
       setDeleteError(problem.message);
     } finally {
-      setDeleteBusy(false);
+      setPending("");
     }
   }
 
@@ -166,6 +270,12 @@ export default function ExperimentList() {
         </p>
       )}
 
+      {statusError && (
+        <p className={styles.error} role="alert">
+          {statusError}
+        </p>
+      )}
+
       {loading && page.items.length === 0 && <p className={styles.message}>Loading...</p>}
 
       {!loading && !error && page.items.length === 0 && (
@@ -202,6 +312,7 @@ export default function ExperimentList() {
                   experiment={experiment}
                   onEdit={setEditing}
                   onDelete={setDeleting}
+                  onStatusChange={handleStatusChange}
                 />
               </li>
             ))}
@@ -221,8 +332,20 @@ export default function ExperimentList() {
           heading="Delete experiment"
           subject={deleting.title}
           confirmLabel="Delete"
+          confirmBusyLabel="Deleting..."
+          detail={
+            deletingRuns
+              ? deletingRuns === 1
+                ? "Its 1 logged run will be deleted too."
+                : "Its " + deletingRuns + " logged runs will be deleted too."
+              : undefined
+          }
+          alternativeLabel="Abandon instead"
+          alternativeBusyLabel="Abandoning..."
+          alternativeHint="Abandoning keeps the experiment and its runs, and marks it as no longer being pursued."
+          onAlternative={handleAbandon}
           error={deleteError}
-          busy={deleteBusy}
+          pending={pending}
           onConfirm={handleDelete}
           onCancel={cancelDelete}
         />

@@ -56,29 +56,30 @@ function hoursAgo(hours) {
   return new Date(Date.now() - hours * 60 * 60 * 1000);
 }
 
+/**
+ * Every seeded run hangs off a real experiment.
+ *
+ * This used to fall back to inventing labels from the model catalog when the
+ * account had no experiments, which kept the two halves of the seed
+ * independent. A run now references an experiment by id, so there is nothing
+ * to invent: without experiments there is nothing a run could belong to, and
+ * the script says so instead of producing records the application would
+ * reject.
+ */
 async function loadThreads(userId) {
   const experiments = await getCollection("experiments");
   const own = await experiments
     .find({ userId }, { projection: { title: 1, baseModel: 1 } })
     .toArray();
 
-  if (own.length > 0) {
-    return own.map((e) => ({ label: e.title.slice(0, 120), baseModel: e.baseModel }));
+  if (own.length === 0) {
+    throw new Error("No experiments found for this account. Run npm run seed first.");
   }
 
-  const models = await getCollection("models");
-  const catalog = await models
-    .find({ task: { $ne: "unspecified" } }, { projection: { _id: 1, name: 1 } })
-    .limit(300)
-    .toArray();
-
-  if (catalog.length === 0) {
-    throw new Error("No experiments or models found. Run npm run seed first.");
-  }
-
-  return catalog.map((m) => ({
-    label: m.name.slice(0, 100) + " sweep",
-    baseModel: m._id,
+  return own.map((e) => ({
+    experimentId: e._id,
+    label: e.title.slice(0, 120),
+    baseModel: e.baseModel,
   }));
 }
 
@@ -102,6 +103,7 @@ function buildThread(userId, thread) {
 
     runs.push({
       userId,
+      experimentId: thread.experimentId,
       experimentLabel: thread.label,
       baseModel: thread.baseModel,
       learningRate,

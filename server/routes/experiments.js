@@ -8,6 +8,7 @@ import {
   listExperiments,
   updateExperiment,
 } from "../db/experiments.js";
+import { deleteRunsForExperiment, relabelRunsForExperiment } from "../db/runs.js";
 import {
   boundedInt,
   EXPERIMENT_STATUSES,
@@ -88,6 +89,17 @@ router.put("/:id", async (req, res, next) => {
       return;
     }
 
+    // Runs cache this title. Renaming without this leaves every run on the
+    // experiment showing the old name, which is the drift the reference was
+    // added to remove.
+    if (fields.title !== undefined) {
+      await relabelRunsForExperiment(
+        req.user._id.toString(),
+        req.params.id,
+        updated.title
+      );
+    }
+
     res.json(updated);
   } catch (error) {
     next(error);
@@ -96,12 +108,19 @@ router.put("/:id", async (req, res, next) => {
 
 router.delete("/:id", async (req, res, next) => {
   try {
-    const removed = await deleteExperiment(req.user._id.toString(), req.params.id);
+    const userId = req.user._id.toString();
+    const removed = await deleteExperiment(userId, req.params.id);
 
     if (!removed) {
       res.status(404).json({ error: "Experiment not found" });
       return;
     }
+
+    // Ownership is proven by the delete above having matched, so the runs go
+    // only after the experiment is confirmed gone. A run whose experiment no
+    // longer exists is the orphan this reference exists to prevent, so it
+    // cannot be left behind.
+    await deleteRunsForExperiment(userId, req.params.id);
 
     res.status(204).end();
   } catch (error) {

@@ -9,6 +9,7 @@ import {
   listRuns,
   updateRun,
 } from "../db/runs.js";
+import { getExperiment } from "../db/experiments.js";
 import { ValidationError } from "../validate.js";
 import { parseRunQuery, validateRun } from "../validate-runs.js";
 
@@ -22,13 +23,39 @@ async function requireCatalogModel(baseModel) {
   }
 }
 
+/**
+ * Resolve the experiment a run claims to belong to, and stamp its title onto
+ * the run.
+ *
+ * This is the whole point of the reference. The experiment is loaded scoped to
+ * the signed in user, so an id that does not exist, or belongs to somebody
+ * else, is rejected here rather than quietly stored. The label is taken from
+ * the experiment that was just loaded, never from the request body, so the two
+ * cannot disagree.
+ */
+async function attachExperiment(userId, fields) {
+  if (fields.experimentId === undefined) {
+    return;
+  }
+
+  const experiment = await getExperiment(userId, fields.experimentId);
+
+  if (!experiment) {
+    throw new ValidationError("Experiment must be one of your own experiments");
+  }
+
+  fields.experimentLabel = experiment.title;
+}
+
 router.get("/", async (req, res, next) => {
   try {
-    const { sort, order, reproduced, search, limit, skip } = parseRunQuery(req.query);
+    const { sort, order, reproduced, search, experimentId, limit, skip } = parseRunQuery(
+      req.query
+    );
     const userId = req.user._id.toString();
 
     const [{ items, total }, counts] = await Promise.all([
-      listRuns(userId, { reproduced, search, sort, order, limit, skip }),
+      listRuns(userId, { reproduced, search, experimentId, sort, order, limit, skip }),
       countsByReproduced(userId, { search }),
     ]);
 
@@ -42,6 +69,7 @@ router.post("/", async (req, res, next) => {
   try {
     const fields = validateRun(req.body);
     await requireCatalogModel(fields.baseModel);
+    await attachExperiment(req.user._id.toString(), fields);
 
     const created = await createRun(req.user._id.toString(), fields);
     res.status(201).json(created);
@@ -69,6 +97,7 @@ router.put("/:id", async (req, res, next) => {
   try {
     const fields = validateRun(req.body, { partial: true });
     await requireCatalogModel(fields.baseModel);
+    await attachExperiment(req.user._id.toString(), fields);
 
     const updated = await updateRun(req.user._id.toString(), req.params.id, fields);
 

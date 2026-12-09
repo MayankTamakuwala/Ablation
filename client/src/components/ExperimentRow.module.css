@@ -52,33 +52,45 @@
   padding: var(--space-1) var(--space-3);
 }
 
+/* Now a select rather than a label. The border takes currentColor so the
+   status colour still reads on the control edge, and so the edge survives
+   forced colours mode, where the palette is replaced by the system's. */
 .status {
+  composes: select from "../styles/controls.module.css";
   grid-column: 2;
   grid-row: 1;
   justify-self: end;
   align-self: start;
   font-size: var(--text-caption);
-  font-weight: 500;
-  border: 1px solid currentColor;
   border-radius: var(--radius-pill);
-  padding: 1px var(--space-3);
   white-space: nowrap;
 }
 
-/* Colour never carries the meaning on its own: the label is always text. */
-.planned {
+/* Colour never carries the meaning on its own: the label is always text.
+   These are written as two classes on purpose. The composed .select primitive
+   sets its own colour and border at one class of specificity and lands later
+   in the bundle, so a single .planned here loses to it and the status colour
+   silently disappears. The extra class is what makes it apply. */
+.status.planned,
+.status.running,
+.status.concluded,
+.status.abandoned {
+  border-color: currentColor;
+}
+
+.status.planned {
   color: var(--status-planned);
 }
 
-.running {
+.status.running {
   color: var(--status-running);
 }
 
-.concluded {
+.status.concluded {
   color: var(--status-concluded);
 }
 
-.abandoned {
+.status.abandoned {
   color: var(--status-abandoned);
 }
 
