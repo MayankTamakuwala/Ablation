@@ -105,12 +105,24 @@ dataset. Both narrow the same query, and the counts respect the search while ign
 status filter, because the chips are how you change status in the first place. Results page
 twenty at a time.
 
+**Change the status from the row.** The status is a `<select>` in the list itself, so moving
+an experiment from planned to running is one interaction rather than opening the edit form,
+changing one field and saving. The chip counts update with it. The study found people
+opening the full form for this and then abandoning it, which is
+[issue 5](docs/USABILITY-STUDY.md#issue-5-changing-status-requires-opening-the-full-edit-form).
+
 **Edit in place.** The same form opens pre-filled against an existing record, so correcting
 a dataset name does not mean retyping the question.
 
-**Delete with a confirmation.** The dialog is a native `<dialog>` opened with `showModal()`,
-which means the focus trap, the backdrop, the inert background and the Escape key are the
-browser's behaviour rather than something reimplemented in JavaScript.
+**Delete with a confirmation, or abandon instead.** The dialog counts the runs that will go
+with the experiment before you confirm, and offers **Abandon instead** as a second action,
+which keeps the record and its runs and marks it as no longer being pursued. One
+participant declined to delete and set the status to abandoned instead, on the grounds that
+"abandoned with a note is a finding, and a deleted row is not", so the non-destructive
+option is now offered at the point of removal rather than left to be recalled. The dialog itself is a
+native `<dialog>` opened with `showModal()`, which means the focus trap, the backdrop, the
+inert background and the Escape key are the browser's behaviour rather than something
+reimplemented in JavaScript.
 
 ### Runs
 
@@ -126,6 +138,11 @@ records.
 **Sort and filter the table** by any of the numeric columns, filter to reproduced or not
 reproduced, and search. Runs page twenty at a time like experiments do, and the same edit
 and delete flow applies.
+
+**Reproduced reads at a glance.** It is the second column, immediately after the run name,
+and a reproduced run carries a filled badge while an unreproduced one stays as quiet text.
+Only one of the two states is worth picking out of a long table, so only one of them is
+given weight; both are still spelled out in words, so the badge is never the only signal.
 
 **The run also keeps the experiment's title alongside the id**, so the table renders without
 a join. That copy is maintained rather than left to drift: renaming an experiment rewrites
