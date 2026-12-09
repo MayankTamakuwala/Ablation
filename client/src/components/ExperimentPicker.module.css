@@ -1,0 +1,119 @@
+.wrapper {
+  position: relative;
+}
+
+.field {
+  composes: field from "../styles/controls.module.css";
+}
+
+.label {
+  composes: label from "../styles/controls.module.css";
+}
+
+.input {
+  composes: input from "../styles/controls.module.css";
+}
+
+/* The list overlays the fields below rather than pushing them down the page,
+   so the form does not reflow under the cursor while someone is typing. */
+.results {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.hint {
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+  padding: var(--space-2);
+  margin: 0;
+}
+
+/*
+ * Options are list items, not buttons. In a combobox the input keeps focus and
+ * the active option is pointed at with aria-activedescendant, so making these
+ * focusable would put a second tab stop inside a control that already has one.
+ */
+.option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+/* The active option is styled, never only hovered: it moves with the arrow
+   keys, where there is no pointer to hover with. */
+.optionActive {
+  composes: option;
+  background: var(--paper);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.optionTitle {
+  font-size: var(--text-secondary);
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.optionMeta {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.optionStatus {
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Same token treatment as the base model picker, so the two required pickers
+   on this form confirm a choice the same way. */
+.chosen {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.chosenLabel {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.chosenValue {
+  font-size: var(--text-secondary);
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pending {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+}

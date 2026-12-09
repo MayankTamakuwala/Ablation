@@ -53,6 +53,8 @@ export default function ExperimentList() {
   const [pending, setPending] = useState("");
 
   const [statusError, setStatusError] = useState("");
+  // How many runs the pending delete would take with it. null until counted.
+  const [deletingRuns, setDeletingRuns] = useState(null);
 
   const searchId = useId();
 
@@ -100,6 +102,35 @@ export default function ExperimentList() {
       cancelled = true;
     };
   }, [status, appliedSearch, skip, reloadToken]);
+
+  // Deleting an experiment now takes its runs with it, so the dialog has to be
+  // able to say how many before the decision is made, not after.
+  useEffect(() => {
+    if (!deleting) {
+      setDeletingRuns(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    request("/api/runs" + buildQuery({ experimentId: deleting._id, limit: 1 }))
+      .then((payload) => {
+        if (!cancelled) {
+          setDeletingRuns(payload.total);
+        }
+      })
+      .catch(() => {
+        // The count is extra context, not a precondition. Failing to get it
+        // leaves the dialog saying less rather than blocking the delete.
+        if (!cancelled) {
+          setDeletingRuns(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [deleting]);
 
   const filtering = status !== "" || appliedSearch !== "";
 
@@ -302,6 +333,13 @@ export default function ExperimentList() {
           subject={deleting.title}
           confirmLabel="Delete"
           confirmBusyLabel="Deleting..."
+          detail={
+            deletingRuns
+              ? deletingRuns === 1
+                ? "Its 1 logged run will be deleted too."
+                : "Its " + deletingRuns + " logged runs will be deleted too."
+              : undefined
+          }
           alternativeLabel="Abandon instead"
           alternativeBusyLabel="Abandoning..."
           alternativeHint="Abandoning keeps the experiment and its runs, and marks it as no longer being pursued."

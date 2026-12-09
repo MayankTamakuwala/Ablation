@@ -44,6 +44,15 @@ export default function RunTable({ runs, sort, order, onSort, onEdit, onDelete }
             <th scope="col" className={styles.head}>
               Run
             </th>
+            {/* Second, not last. The table is wider than the region it scrolls
+                in at every viewport width, so at the far right this column was
+                clipped by 171px and never visible without scrolling sideways.
+                The study's complaint was being unable to tell reproduced from
+                not reproduced while scanning, which a column nobody scrolls to
+                cannot answer however it is styled. */}
+            <th scope="col" className={styles.head}>
+              Reproduced
+            </th>
             {COLUMNS.map((column) => {
               const active = column.key === sort;
 
@@ -69,9 +78,6 @@ export default function RunTable({ runs, sort, order, onSort, onEdit, onDelete }
                 </th>
               );
             })}
-            <th scope="col" className={styles.head}>
-              Reproduced
-            </th>
             <th scope="col" className={styles.head}>
               Actions
             </th>

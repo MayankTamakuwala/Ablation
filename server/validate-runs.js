@@ -49,6 +49,26 @@ function text(value, label, { required = false, max = 300 } = {}) {
   return trimmed;
 }
 
+// A 24 character hex string is what a Mongo ObjectId serialises to. Checking
+// the shape here keeps the validation layer free of a driver import, and the
+// route still has to load the experiment to prove it exists and is yours.
+const OBJECT_ID = /^[0-9a-f]{24}$/i;
+
+function objectId(value, label, { required = false } = {}) {
+  if (value === undefined || value === null || value === "") {
+    if (required) {
+      throw new ValidationError(label + " is required");
+    }
+    return undefined;
+  }
+
+  if (typeof value !== "string" || !OBJECT_ID.test(value)) {
+    throw new ValidationError(label + " must be chosen from your experiments");
+  }
+
+  return value;
+}
+
 // Accepts a number or a numeric string, because form inputs hand back strings.
 function number(
   value,
@@ -103,10 +123,12 @@ export function validateRun(body, { partial = false } = {}) {
     }
   }
 
-  assign(
-    "experimentLabel",
-    text(body.experimentLabel, "Experiment label", { required, max: 120 })
-  );
+  // The run points at an experiment by id, and the id is the only thing the
+  // client gets to say about it. experimentLabel is a denormalised copy of the
+  // experiment's title that the route fills in after it has loaded the
+  // experiment, so a caller cannot put a label on a run that disagrees with the
+  // experiment it claims to belong to.
+  assign("experimentId", objectId(body.experimentId, "Experiment", { required }));
   assign("baseModel", text(body.baseModel, "Base model", { required, max: 160 }));
   assign(
     "learningRate",
@@ -180,10 +202,12 @@ export function parseRunQuery(query) {
     }
   }
 
+  const experimentId = objectId(query.experimentId, "Experiment");
+
   const search = typeof query.search === "string" ? query.search.trim() : "";
   const limit =
     boundedInt(query.limit, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE) || DEFAULT_PAGE_SIZE;
   const skip = boundedInt(query.skip, 0, 1000000);
 
-  return { sort, order, reproduced, search, limit, skip };
+  return { sort, order, reproduced, search, experimentId, limit, skip };
 }

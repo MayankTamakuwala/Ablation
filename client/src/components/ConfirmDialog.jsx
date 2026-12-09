@@ -6,6 +6,7 @@ export default function ConfirmDialog({
   heading,
   subject,
   confirmLabel,
+  detail,
   // Default parameters, not defaultProps: React 19 dropped defaultProps on
   // function components, so setting them there would silently do nothing.
   confirmBusyLabel = "Working...",
@@ -54,6 +55,10 @@ export default function ConfirmDialog({
         <span className={styles.subject}>{subject}</span> will be removed. This cannot be
         undone.
       </p>
+
+      {/* What else goes with it. A cascade the person only finds out about
+          afterwards is not a confirmed decision. */}
+      {detail && <p className={styles.detail}>{detail}</p>}
 
       {/* The study found people reaching for delete when they meant to stop
           working on something. The non-destructive option is offered at the
@@ -107,6 +112,7 @@ ConfirmDialog.propTypes = {
   heading: PropTypes.string.isRequired,
   subject: PropTypes.string.isRequired,
   confirmLabel: PropTypes.string.isRequired,
+  detail: PropTypes.string,
   confirmBusyLabel: PropTypes.string,
   alternativeLabel: PropTypes.string,
   alternativeBusyLabel: PropTypes.string,

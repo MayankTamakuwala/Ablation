@@ -26,6 +26,12 @@
   font-weight: 500;
 }
 
+.detail {
+  margin: calc(var(--space-6) * -1 + var(--space-3)) 0 var(--space-3);
+  color: var(--danger);
+  font-size: var(--text-secondary);
+}
+
 .hint {
   margin: calc(var(--space-6) * -1 + var(--space-3)) 0 var(--space-6);
   color: var(--ink-muted);
