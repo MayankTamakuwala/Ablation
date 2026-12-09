@@ -416,6 +416,69 @@ written, and the ratio is recorded next to it in the file.
   clickable `div` elements anywhere in the client.
 - Animation is guarded by `prefers-reduced-motion`.
 
+### Why this palette
+
+The application is a lab notebook. Someone opens it to read numbers they are going to make
+a decision on, so the palette is built to keep colour out of the way of the data.
+
+- The page is warm off white (`#fbfaf8`) rather than pure white, and cards sit on `#ffffff`.
+  The one step of brightness is what separates a record from the page without a drop shadow
+  or a heavy border competing with the figures inside it.
+- Exactly one accent (`#2b50d8`) carries every confirming action, the current sort direction
+  and the focus ring. Because it appears nowhere else, a blue element on screen always means
+  "this is the thing you act on or the thing you are on".
+- Exactly one danger colour (`#b3261e`) carries every destructive action. It is outlined in a
+  list row and filled only inside the confirmation dialog, so the irreversible version of the
+  button looks different from the one that merely asks.
+- The four experiment statuses have their own colours, but the status is always written out
+  as text as well. Hue is a second channel, never the only one, so the list still reads under
+  colour blindness and in forced-colours mode.
+- Numbers are set in IBM Plex Mono so digits align in a column and magnitudes can be compared
+  down the page rather than read one at a time.
+
+### Audit results
+
+Audited on 8 December 2026 with axe-core 4.14.1 and Lighthouse 13.7.0, driven over the
+Chrome DevTools Protocol.
+
+| State                           | axe violations |
+| ------------------------------- | -------------- |
+| Signed out, sign in screen      | 0              |
+| Signed in, experiments list     | 0              |
+| Signed in, runs table           | 0              |
+| Delete confirmation dialog open | 0              |
+| Log run form open               | 0              |
+
+Lighthouse accessibility: **100 / 100**, with no failing audits. Lighthouse leaves ten checks
+that it cannot automate; those are covered by the keyboard pass below rather than left
+unexamined.
+
+Two violations were found and fixed during this audit. The sign in screen rendered a plain
+`div`, so the page had no `main` landmark and every element on it sat outside any landmark
+(`landmark-one-main`, `region`). An experiment row used an `h3` directly under the page `h1`,
+which skipped a level (`heading-order`).
+
+The keyboard pass was run with dispatched key events rather than scripted focus calls, so it
+exercises the same path a person using a keyboard would.
+
+| Check                                | Result                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Tab order matches visual order       | Matches on the sign in screen, the experiments list and the runs page                            |
+| Visible focus ring on every stop     | Present on every stop, `2px` solid `#2b50d8`                                                     |
+| Sign in without a mouse              | Completes                                                                                        |
+| Runs table sorting from the keyboard | Enter cycles unsorted, descending, ascending                                                     |
+| Model picker from the keyboard       | Type, Tab into the results, Enter selects, Change clears, each step announced in the live region |
+| Delete dialog focus containment      | Tabbing never reaches a control outside the dialog                                               |
+| Delete dialog Escape                 | Closes                                                                                           |
+
+Focus inside the open dialog cycles Cancel, the document, Delete run, and back. The stop on
+the document is Chrome's own wrap behaviour at the edge of a modal `<dialog>`; the page
+behind stays inert and none of its controls are reachable, which is the property that
+matters.
+
+No warnings are being carried deliberately, so there is nothing in this section left to
+justify.
+
 ## Who built what
 
 The professor asked that each student write the full stack for their own stories rather
