@@ -117,6 +117,29 @@
   cursor: default;
 }
 
+/*
+ * A select keeps its native arrow on purpose. The usability study's second
+ * finding was a control nobody could tell was interactive, so nothing here
+ * sets appearance: none and then hopes the affordance is inferred.
+ */
+.select {
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-2);
+  font-family: inherit;
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.select:hover {
+  border-color: var(--ink-muted);
+}
+
 .error {
   color: var(--danger);
   font-size: var(--text-secondary);

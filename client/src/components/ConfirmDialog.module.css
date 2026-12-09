@@ -26,6 +26,12 @@
   font-weight: 500;
 }
 
+.hint {
+  margin: calc(var(--space-6) * -1 + var(--space-3)) 0 var(--space-6);
+  color: var(--ink-muted);
+  font-size: var(--text-secondary);
+}
+
 .error {
   composes: error from "../styles/controls.module.css";
   margin-bottom: var(--space-3);
@@ -39,6 +45,18 @@
 
 .confirm {
   composes: buttonDangerFilled from "../styles/controls.module.css";
+}
+
+/* The safe alternative sits between the destructive action and cancel, so the
+   row reads from most to least consequential. It is outlined rather than
+   filled: only one button in a dialog should look like the default. */
+.alternative {
+  composes: buttonQuiet from "../styles/controls.module.css";
+}
+
+.alternative:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .cancel {
