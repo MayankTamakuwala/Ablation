@@ -209,7 +209,7 @@ repository root
 
 ```json
 {
-  "installCommand": "npm ci",
+  "installCommand": "npm ci --include=dev",
   "buildCommand": "npm run build",
   "outputDirectory": "client/dist",
   "rewrites": [
@@ -223,7 +223,8 @@ The first rewrite sends every `/api/*` path to the one function, and Express rou
 internally from there. Both come from the same domain, which is why there is no cross origin
 request anywhere and the app needs no CORS middleware at all.
 
-`installCommand` is `npm ci` rather than the default `npm install`, and it is not optional.
+`installCommand` is `npm ci --include=dev` rather than the default `npm install`, and both
+halves of it matter.
 `npm install` is allowed to resolve a dependency range to something newer than the lockfile
 and it reuses a cached `node_modules`; `npm ci` deletes `node_modules` and installs exactly
 what `package-lock.json` pins. A deploy that resolved React differently from the lockfile
@@ -231,6 +232,12 @@ produced a bundle where the React namespace was still null when `BrowserRouter` 
 `useRef`, so the client threw before it mounted and the page stayed blank while every asset
 returned 200. The same commit built from the lockfile mounts correctly, which is how the
 install was identified as the cause rather than the code.
+
+`--include=dev` is not decoration. The build runs with `NODE_ENV=production`, and under that
+setting `npm ci` omits `devDependencies`. Vite is a `devDependency`, so a plain `npm ci` here
+installs no Vite, `npm run build` exits with `vite: command not found`, and the deploy fails
+without replacing the previous one. The symptom is the worst kind: the site keeps serving
+whatever was last deployed, so a failed build looks exactly like a build that never ran.
 
 The second rewrite is the single page app fallback, and the order matters. Every path that is not
 under `/api` returns `index.html` so the router can read it, which is what makes a direct hit
