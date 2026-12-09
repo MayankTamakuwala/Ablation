@@ -44,7 +44,10 @@ export default function SignInForm({ onSignedIn }) {
   }
 
   return (
-    <div className={styles.screen}>
+    // The sign in screen is the whole page when signed out, so it carries the
+    // main landmark. Without it axe reports landmark-one-main, and every
+    // element on the screen sits outside any landmark.
+    <main className={styles.screen}>
       <div className={styles.masthead}>
         <h1 className={styles.wordmark}>Ablation</h1>
         <p className={styles.tagline}>a log for machine learning experiments</p>
@@ -124,7 +127,7 @@ export default function SignInForm({ onSignedIn }) {
         <p className={styles.demoLabel}>Demo account</p>
         <p className={styles.demoValue}>demo / ablation2026</p>
       </div>
-    </div>
+    </main>
   );
 }
 

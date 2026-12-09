@@ -6,7 +6,7 @@ export default function ExperimentRow({ experiment, onEdit, onDelete }) {
 
   return (
     <article className={styles.row}>
-      <h3 className={styles.title}>{title}</h3>
+      <h2 className={styles.title}>{title}</h2>
       <span className={styles.status + " " + styles[status]}>{status}</span>
       <p className={styles.question}>{question}</p>
       <p className={styles.meta}>

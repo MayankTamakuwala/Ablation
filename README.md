@@ -211,14 +211,21 @@ repository root
 {
   "buildCommand": "npm run build",
   "outputDirectory": "client/dist",
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }]
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }
 ```
 
-The rewrite sends every `/api/*` path to the one function, and Express routes it internally
-from there. Everything else falls through to the static files. Both come from the same
-domain, which is why there is no cross origin request anywhere and the app needs no CORS
-middleware at all.
+The first rewrite sends every `/api/*` path to the one function, and Express routes it
+internally from there. Both come from the same domain, which is why there is no cross origin
+request anywhere and the app needs no CORS middleware at all.
+
+The second is the single page app fallback, and the order matters. Every path that is not
+under `/api` returns `index.html` so the router can read it, which is what makes a direct hit
+on `/runs` work instead of returning the platform's 404. The negative lookahead is what keeps
+it from swallowing the API.
 
 `api/index.js` exports the Express app without ever calling `listen()`. `server/local.js`
 is the file that calls `listen()`, and it only runs in development. Nothing starts a
@@ -391,9 +398,13 @@ length and accepts the string, and the model picker in the form is what steers y
 real identifier. The stricter rule is the better one, and matching them up is a small
 change rather than a redesign.
 
-**The client has no router.** The header switches between the two sections with state, and
-the app is a single page in the literal sense. That is also why a deep link cannot break:
-there are no deep links.
+**Routing is React Router, and signing in does not lose your place.** `/experiments` and
+`/runs` are real routes, so the browser's back and forward move between sections instead of
+leaving the app, and either section can be bookmarked or opened in a new tab. While signed
+out the sign in screen renders for whatever the path happens to be, and the path is left
+untouched, so signing in drops you on the page you originally asked for. There is no
+"redirect back to where you came from" bookkeeping anywhere, because the URL never stopped
+being the thing that was asked for.
 
 ## Accessibility
 
@@ -415,6 +426,69 @@ written, and the ratio is recorded next to it in the file.
 - Every control is a real `<button>`, `<input>`, `<select>` or `<form>`. There are no
   clickable `div` elements anywhere in the client.
 - Animation is guarded by `prefers-reduced-motion`.
+
+### Why this palette
+
+The application is a lab notebook. Someone opens it to read numbers they are going to make
+a decision on, so the palette is built to keep colour out of the way of the data.
+
+- The page is warm off white (`#fbfaf8`) rather than pure white, and cards sit on `#ffffff`.
+  The one step of brightness is what separates a record from the page without a drop shadow
+  or a heavy border competing with the figures inside it.
+- Exactly one accent (`#2b50d8`) carries every confirming action, the current sort direction
+  and the focus ring. Because it appears nowhere else, a blue element on screen always means
+  "this is the thing you act on or the thing you are on".
+- Exactly one danger colour (`#b3261e`) carries every destructive action. It is outlined in a
+  list row and filled only inside the confirmation dialog, so the irreversible version of the
+  button looks different from the one that merely asks.
+- The four experiment statuses have their own colours, but the status is always written out
+  as text as well. Hue is a second channel, never the only one, so the list still reads under
+  colour blindness and in forced-colours mode.
+- Numbers are set in IBM Plex Mono so digits align in a column and magnitudes can be compared
+  down the page rather than read one at a time.
+
+### Audit results
+
+Audited on 8 December 2026 with axe-core 4.14.1 and Lighthouse 13.7.0, driven over the
+Chrome DevTools Protocol.
+
+| State                           | axe violations |
+| ------------------------------- | -------------- |
+| Signed out, sign in screen      | 0              |
+| Signed in, experiments list     | 0              |
+| Signed in, runs table           | 0              |
+| Delete confirmation dialog open | 0              |
+| Log run form open               | 0              |
+
+Lighthouse accessibility: **100 / 100**, with no failing audits. Lighthouse leaves ten checks
+that it cannot automate; those are covered by the keyboard pass below rather than left
+unexamined.
+
+Two violations were found and fixed during this audit. The sign in screen rendered a plain
+`div`, so the page had no `main` landmark and every element on it sat outside any landmark
+(`landmark-one-main`, `region`). An experiment row used an `h3` directly under the page `h1`,
+which skipped a level (`heading-order`).
+
+The keyboard pass was run with dispatched key events rather than scripted focus calls, so it
+exercises the same path a person using a keyboard would.
+
+| Check                                | Result                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Tab order matches visual order       | Matches on the sign in screen, the experiments list and the runs page                            |
+| Visible focus ring on every stop     | Present on every stop, `2px` solid `#2b50d8`                                                     |
+| Sign in without a mouse              | Completes                                                                                        |
+| Runs table sorting from the keyboard | Enter cycles unsorted, descending, ascending                                                     |
+| Model picker from the keyboard       | Type, Tab into the results, Enter selects, Change clears, each step announced in the live region |
+| Delete dialog focus containment      | Tabbing never reaches a control outside the dialog                                               |
+| Delete dialog Escape                 | Closes                                                                                           |
+
+Focus inside the open dialog cycles Cancel, the document, Delete run, and back. The stop on
+the document is Chrome's own wrap behaviour at the edge of a modal `<dialog>`; the page
+behind stays inert and none of its controls are reachable, which is the property that
+matters.
+
+No warnings are being carried deliberately, so there is nothing in this section left to
+justify.
 
 ## Who built what
 
