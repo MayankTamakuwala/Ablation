@@ -25,9 +25,9 @@ Both projects live on `main` in this one repository. Project 4 continues the Pro
 codebase rather than sitting on its own branch, so the dividing line is here rather than
 left to be worked out from dates:
 
-| | Commit |
-| --- | --- |
-| Last Project 3 commit | `a2101fd` format the merged peer review fixes |
+|                        | Commit                                                  |
+| ---------------------- | ------------------------------------------------------- |
+| Last Project 3 commit  | `a2101fd` format the merged peer review fixes           |
 | First Project 4 commit | `33cbad4` single package.json for the server and client |
 
 `33cbad4` is the direct child of `a2101fd`, so the split is exact and nothing sits between
@@ -115,17 +115,30 @@ browser's behaviour rather than something reimplemented in JavaScript.
 ### Runs
 
 **Log a run** with its hyperparameters (learning rate, batch size, epochs, seed), what it
-scored (accuracy, loss), how long it took, and whether the result was reproduced. Each run
-stores its own copy of the experiment label and base model name, captured when the run is
-logged.
+scored (accuracy, loss), how long it took, and whether the result was reproduced.
+
+**Every run belongs to an experiment you already created.** The experiment field is an
+autocomplete over your own experiments: type to narrow the list, choose one, and the run
+stores that experiment's id. There is no way to type a name that does not exist. The base
+model is the same idea one level down, checked against the catalog rather than against your
+records.
 
 **Sort and filter the table** by any of the numeric columns, filter to reproduced or not
 reproduced, and search. Runs page twenty at a time like experiments do, and the same edit
 and delete flow applies.
 
-The two halves are deliberately independent. A run does not join against the experiments
-collection and does not call any experiment route. The run table works correctly when no
-experiments exist, and the experiment list works correctly when no runs have been logged.
+**The run also keeps the experiment's title alongside the id**, so the table renders without
+a join. That copy is maintained rather than left to drift: renaming an experiment rewrites
+the label on every run that points at it, and deleting an experiment deletes its runs. The
+id is the fact, the title is a cache of it.
+
+That reference is new in Project 4. Through Project 3 a run held a free text
+`experimentLabel` and nothing tied it to a record, so a typo produced a run attached to an
+experiment that did not exist. No participant raised it, which is why it sits under
+[Changes beyond the study](docs/USABILITY-STUDY.md#changes-beyond-the-study) rather than in
+the table above, and the migration is recorded there too: of the demo account's runs, 102
+carried a label matching more than one experiment, and no rule could pick the right parent
+for them, so the demo runs were regenerated instead of assigned on a coin flip.
 
 ## Running it locally
 
@@ -380,25 +393,25 @@ wireframe/                  The wireframes the design document is built on
 Everything under `/api` returns JSON. Every route except register and sign in requires an
 authenticated session, carried in an `httpOnly` cookie.
 
-| Method | Route                  | Purpose                                                         |
-| ------ | ---------------------- | --------------------------------------------------------------- |
-| GET    | `/api/health`          | Liveness check                                                  |
-| GET    | `/api/auth/me`         | The signed in user, or `null`                                   |
-| POST   | `/api/auth/register`   | Create an account and sign in                                   |
-| POST   | `/api/auth/login`      | Sign in                                                         |
-| POST   | `/api/auth/logout`     | Destroy the session                                             |
-| GET    | `/api/experiments`     | Your experiments, with `status`, `search`, `limit`, `skip`      |
-| POST   | `/api/experiments`     | Create one                                                      |
-| GET    | `/api/experiments/:id` | One experiment                                                  |
-| PUT    | `/api/experiments/:id` | Update one                                                      |
-| DELETE | `/api/experiments/:id` | Delete one                                                      |
-| GET    | `/api/runs`            | Your runs, with `sort`, `order`, `reproduced`, `search`, paging |
-| POST   | `/api/runs`            | Log a run                                                       |
-| GET    | `/api/runs/:id`        | One run                                                         |
-| PUT    | `/api/runs/:id`        | Update one                                                      |
-| DELETE | `/api/runs/:id`        | Delete one                                                      |
-| GET    | `/api/models`          | Catalog search, with `search`, `task`, `limit`                  |
-| GET    | `/api/models/tasks`    | Distinct task names and the catalog size                        |
+| Method | Route                  | Purpose                                                                         |
+| ------ | ---------------------- | ------------------------------------------------------------------------------- |
+| GET    | `/api/health`          | Liveness check                                                                  |
+| GET    | `/api/auth/me`         | The signed in user, or `null`                                                   |
+| POST   | `/api/auth/register`   | Create an account and sign in                                                   |
+| POST   | `/api/auth/login`      | Sign in                                                                         |
+| POST   | `/api/auth/logout`     | Destroy the session                                                             |
+| GET    | `/api/experiments`     | Your experiments, with `status`, `search`, `limit`, `skip`                      |
+| POST   | `/api/experiments`     | Create one                                                                      |
+| GET    | `/api/experiments/:id` | One experiment                                                                  |
+| PUT    | `/api/experiments/:id` | Update one, relabelling its runs if the title changed                           |
+| DELETE | `/api/experiments/:id` | Delete one and every run attached to it                                         |
+| GET    | `/api/runs`            | Your runs, with `sort`, `order`, `reproduced`, `experimentId`, `search`, paging |
+| POST   | `/api/runs`            | Log a run                                                                       |
+| GET    | `/api/runs/:id`        | One run                                                                         |
+| PUT    | `/api/runs/:id`        | Update one                                                                      |
+| DELETE | `/api/runs/:id`        | Delete one                                                                      |
+| GET    | `/api/models`          | Catalog search, with `search`, `task`, `limit`                                  |
+| GET    | `/api/models/tasks`    | Distinct task names and the catalog size                                        |
 
 Both list endpoints return `{ items, total, counts, limit, skip }`. `counts` holds the
 totals the filter chips display: per status for experiments, reproduced and not reproduced
@@ -408,6 +421,11 @@ show a sort indicator that does not match what the server did.
 Runs can be sorted on `createdAt`, `accuracy`, `loss`, `learningRate`, `batchSize`,
 `epochs`, `seed` and `durationMinutes`. Any other value is rejected rather than passed
 through, so the query string can never name an arbitrary document path.
+
+`POST /api/runs` and `PUT /api/runs/:id` take an `experimentId`, not an experiment name.
+The id has to be a 24 character hex string and it has to load as an experiment owned by the
+account making the request, or the write is rejected. Validation checks the shape, the route
+proves it exists, and the route is also what copies the current title onto the run.
 
 ## A few notes on how it is built
 
@@ -458,24 +476,24 @@ privately for grading instead.
 
 ### What the study changed
 
-| # | Issue | Priority | Shipped |
-| --- | --- | --- | --- |
-| 1 | Creating an experiment is not discoverable | Must | Yes, [#6](../../issues/6) |
-| 2 | Sortable columns have no resting affordance | Must | Yes, [#7](../../issues/7) |
-| 3 | The model picker does not confirm a selection | Must | Yes, [#8](../../issues/8) |
-| 4 | No URL routing, Back leaves the application | Should | Yes, [#17](../../issues/17) |
-| 5 | Changing status requires the full edit form | Should | Yes, [#18](../../issues/18) |
-| 6 | Pagination sits below the fold | Should | [#19](../../issues/19) |
-| 7 | No grouping except by status | Should | [#21](../../issues/21) |
-| 8 | Alignment and spacing on the runs filter toggle | Should | Yes, [#11](../../issues/11) |
-| 9 | Reproduced and not reproduced look alike | Should | Yes, [#20](../../issues/20) |
-| 10 | Getting in takes more work than it should | Could | [#28](../../issues/28) |
-| 11 | Search does not tolerate imperfect recall | Could | [#29](../../issues/29) |
-| 12 | Users prefer abandoning to deleting | Could | Yes, with [#18](../../issues/18) |
-| 13 | No guidance on a good title or question | Could | [#30](../../issues/30) |
-| 14 | Concluded experiments offer meaningless edits | Could | [#31](../../issues/31) |
-| 15 | No loading state on filter changes | Could | [#32](../../issues/32) |
-| 16 | No visualisation of run metrics | Would | [#33](../../issues/33) |
+| #   | Issue                                           | Priority | Shipped                          |
+| --- | ----------------------------------------------- | -------- | -------------------------------- |
+| 1   | Creating an experiment is not discoverable      | Must     | Yes, [#6](../../issues/6)        |
+| 2   | Sortable columns have no resting affordance     | Must     | Yes, [#7](../../issues/7)        |
+| 3   | The model picker does not confirm a selection   | Must     | Yes, [#8](../../issues/8)        |
+| 4   | No URL routing, Back leaves the application     | Should   | Yes, [#17](../../issues/17)      |
+| 5   | Changing status requires the full edit form     | Should   | Yes, [#18](../../issues/18)      |
+| 6   | Pagination sits below the fold                  | Should   | [#19](../../issues/19)           |
+| 7   | No grouping except by status                    | Should   | [#21](../../issues/21)           |
+| 8   | Alignment and spacing on the runs filter toggle | Should   | Yes, [#11](../../issues/11)      |
+| 9   | Reproduced and not reproduced look alike        | Should   | Yes, [#20](../../issues/20)      |
+| 10  | Getting in takes more work than it should       | Could    | [#28](../../issues/28)           |
+| 11  | Search does not tolerate imperfect recall       | Could    | [#29](../../issues/29)           |
+| 12  | Users prefer abandoning to deleting             | Could    | Yes, with [#18](../../issues/18) |
+| 13  | No guidance on a good title or question         | Could    | [#30](../../issues/30)           |
+| 14  | Concluded experiments offer meaningless edits   | Could    | [#31](../../issues/31)           |
+| 15  | No loading state on filter changes              | Could    | [#32](../../issues/32)           |
+| 16  | No visualisation of run metrics                 | Would    | [#33](../../issues/33)           |
 
 Every **Must** shipped, along with four of the six Shoulds. The two left are #19 and #21.
 
@@ -588,8 +606,11 @@ The model catalog is shared reference data that both halves read and neither wri
 - **There is one shared demo account.** That is deliberate for a project a grader will open
   without registering, but it means anyone signed in as `demo` can edit the same records.
 - **No password reset and no email.** Accounts are username and password only.
-- **The two seed scripts are separate.** `npm run seed` does not populate runs. The runs
-  script has to be run on its own, as documented above.
+- **The two seed scripts are separate, and the order is now load bearing.** `npm run seed`
+  does not populate runs, and the runs script has to be run on its own. It can no longer
+  invent an experiment name to attach a run to, so against an account with no experiments it
+  exits with `No experiments found for this account. Run npm run seed first.` rather than
+  writing records that point nowhere.
 
 ## Design document
 
