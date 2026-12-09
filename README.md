@@ -239,6 +239,17 @@ installs no Vite, `npm run build` exits with `vite: command not found`, and the 
 without replacing the previous one. The symptom is the worst kind: the site keeps serving
 whatever was last deployed, so a failed build looks exactly like a build that never ran.
 
+Vite is also configured to dedupe React. `root` is `client/`, so module resolution starts
+there and anything sitting in `client/node_modules` takes precedence over the real install at
+the repository root. Vercel restores a build cache between deployments, and `npm ci` only
+clears the root `node_modules`, so a stale copy of React left over from before the two
+`package.json` files were merged survived in `client/node_modules` and was bundled alongside
+the real one. With two copies, react-dom sets the hook dispatcher on one and `BrowserRouter`
+reads it from the other, finds `null`, and throws before the app mounts. `resolve.dedupe` in
+`vite.config.js` pins those packages to the root install whatever else is lying around, which
+was confirmed by reproducing the duplicate in a Linux container and watching the bundle go
+back to its correct size.
+
 The second rewrite is the single page app fallback, and the order matters. Every path that is not
 under `/api` returns `index.html` so the router can read it, which is what makes a direct hit
 on `/runs` work instead of returning the platform's 404. The negative lookahead is what keeps
