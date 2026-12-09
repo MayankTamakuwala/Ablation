@@ -86,13 +86,22 @@ export default function ModelPicker({ value, onChange }) {
         />
       </div>
 
+      {/* The visible token above is the sighted cue. This one is always in the
+          DOM so it is a live region before the value changes, which is what
+          makes the update get announced rather than silently replaced. It
+          covers clearing as well as choosing. */}
+      <p className="visuallyHidden" aria-live="polite">
+        {value ? "Base model selected: " + value : "No base model selected"}
+      </p>
+
       {value && (
-        <p className={styles.chosen}>
+        <div className={styles.chosen}>
+          <span className={styles.chosenLabel}>Selected</span>
           <span className={styles.chosenValue}>{value}</span>
           <button type="button" className={styles.clear} onClick={() => onChange("")}>
             Change
           </button>
-        </p>
+        </div>
       )}
 
       {applied.length > 0 && (

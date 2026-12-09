@@ -1,0 +1,27 @@
+.indicator {
+  flex-shrink: 0;
+}
+
+/*
+ * At rest both triangles sit at --ink-muted (5.75:1 on paper), so the
+ * indicator is legible on its own rather than only once hovered.
+ */
+.up,
+.down {
+  fill: var(--ink-muted);
+}
+
+/*
+ * Once sorted, the active direction takes the accent and the other drops to
+ * --line-control (3.53:1), which still clears the 3:1 that axe asks of a
+ * graphic that carries meaning.
+ */
+.asc .up,
+.desc .down {
+  fill: var(--accent);
+}
+
+.asc .down,
+.desc .up {
+  fill: var(--line-control);
+}

@@ -67,22 +67,45 @@
   white-space: nowrap;
 }
 
+/* A participant in the usability study chose a model and could not tell that
+   anything had happened: "this doesn't show up here ... it's kind of blending
+   in with the whole thing". The selection was rendered at caption size in
+   muted grey with no container, so it read as incidental text next to a
+   required field. It is now a bordered token in the accent colour, which is
+   the same accent the primary buttons use. */
 .chosen {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.chosenLabel {
   font-size: var(--text-caption);
-  color: var(--ink-muted);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  flex-shrink: 0;
 }
 
 .chosenValue {
   font-family: var(--font-mono);
+  font-size: var(--text-secondary);
   color: var(--ink);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .clear {
   composes: buttonPlain from "../styles/controls.module.css";
   font-size: var(--text-caption);
   padding: 0;
+  flex-shrink: 0;
 }

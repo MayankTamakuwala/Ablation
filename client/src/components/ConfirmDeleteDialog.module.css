@@ -8,7 +8,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(20 24 31 / 55%);
+  background: var(--scrim);
 }
 
 .body {
@@ -36,36 +36,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
-/* Filled danger, only here. In the list the button is outlined. */
 .confirm {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-4);
-  font: inherit;
-  color: var(--on-danger);
-  background: var(--danger);
-  border: 1px solid var(--danger);
-  border-radius: var(--radius);
-  cursor: pointer;
+  composes: buttonDangerFilled from "../styles/controls.module.css";
 }
 
 /* Cancel is always a plain text button so it never competes with the action
    beside it. */
 .cancel {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  font: inherit;
-  color: var(--ink);
-  background: none;
-  border: 0;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.confirm:disabled,
-.cancel:disabled {
-  opacity: 0.6;
-  cursor: default;
+  composes: buttonPlain from "../styles/controls.module.css";
 }

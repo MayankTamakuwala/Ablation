@@ -12,18 +12,8 @@
 }
 
 .button {
-  font: inherit;
+  composes: buttonQuiet from "../styles/controls.module.css";
   font-size: var(--text-secondary);
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-4);
-  cursor: pointer;
-}
-
-.button:hover:not(:disabled) {
-  border-color: var(--ink-muted);
 }
 
 .button:disabled {

@@ -12,6 +12,7 @@ export default function ConfirmDialog({
   onCancel,
 }) {
   const dialogRef = useRef(null);
+  const cancelRef = useRef(null);
 
   // showModal is what gives the focus trap, the inert background and Escape
   // to close. Rendering <dialog open> instead would provide none of them.
@@ -20,6 +21,10 @@ export default function ConfirmDialog({
 
     if (node && !node.open) {
       node.showModal();
+      // Start on the safe choice. Without this the browser focuses the first
+      // button in the dialog, which is the destructive one, so Enter straight
+      // after opening would delete the record.
+      cancelRef.current?.focus();
     }
   }, []);
 
@@ -58,6 +63,7 @@ export default function ConfirmDialog({
           {busy ? "Deleting..." : confirmLabel}
         </button>
         <button
+          ref={cancelRef}
           type="button"
           className={styles.cancel}
           onClick={onCancel}

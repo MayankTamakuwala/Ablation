@@ -130,30 +130,34 @@ export default function ExperimentList() {
 
   return (
     <>
-      <div className={styles.header}>
-        <button
-          type="button"
-          className={styles.newButton}
-          onClick={() => setEditing("new")}
-        >
-          + New experiment
-        </button>
-      </div>
-
       <div className={styles.controls}>
         <StatusFilter value={status} counts={page.counts} onChange={setStatus} />
 
-        <label className="visuallyHidden" htmlFor={searchId}>
-          Search experiments
-        </label>
-        <input
-          className={styles.search}
-          id={searchId}
-          type="search"
-          placeholder="Search title, question, dataset"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        {/* Search and create are deliberately one group. In the usability
+            study all three participants reached for the search box when they
+            meant to create a record, so the two stay side by side and wrap
+            together rather than drifting onto separate rows. */}
+        <div className={styles.searchGroup}>
+          <label className="visuallyHidden" htmlFor={searchId}>
+            Search experiments
+          </label>
+          <input
+            className={styles.search}
+            id={searchId}
+            type="search"
+            placeholder="Search title, question, dataset"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+
+          <button
+            type="button"
+            className={styles.newButton}
+            onClick={() => setEditing("new")}
+          >
+            + New experiment
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -171,9 +175,21 @@ export default function ExperimentList() {
           </h2>
           <p className={styles.emptyBody}>
             {filtering
-              ? "Try a different status, or clear the search box."
+              ? "Try a different status, or clear the search box. If you came here to record something new, start it below."
               : "An experiment is a question you are trying to answer, plus the dataset and base model you are answering it with. Runs get logged against it once it exists."}
           </p>
+
+          {/* A search that returns nothing is the exact moment the usability
+              study caught: every participant typed into search when they meant
+              to create a record. Offering creation here turns a dead end into
+              the action they were already looking for. */}
+          <button
+            type="button"
+            className={styles.emptyAction}
+            onClick={() => setEditing("new")}
+          >
+            + New experiment
+          </button>
         </div>
       )}
 

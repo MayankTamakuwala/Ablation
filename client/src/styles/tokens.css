@@ -23,6 +23,10 @@
   --danger: #b3261e; /* 6.27:1 on paper */
   --on-danger: #ffffff; /* 6.54:1 on danger */
 
+  /* The modal scrim: --ink at partial alpha. One value, so two dialogs cannot
+     dim the page by different amounts. */
+  --scrim: rgb(20 24 31 / 55%);
+
   /* Experiment status. Never used without the label as text. */
   --status-planned: #64748b; /* 4.76:1 on white */
   --status-running: #0f766e; /* 5.47:1 on white */
@@ -51,4 +55,8 @@
 
   --radius: 5px;
   --radius-pill: 999px;
+
+  /* Every control that can share a row (input, button, filter chip) is at
+     least this tall, so a row of mixed controls aligns on one edge. */
+  --control-height: 44px;
 }

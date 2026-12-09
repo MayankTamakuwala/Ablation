@@ -27,6 +27,8 @@
   border-radius: var(--radius);
   padding: var(--space-2) var(--space-3);
   width: 100%;
+  box-sizing: border-box;
+  min-height: var(--control-height);
 }
 
 .input:hover {
@@ -41,12 +43,17 @@
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: inherit;
   font-size: var(--text-body);
   font-weight: 500;
   border-radius: var(--radius);
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
+  box-sizing: border-box;
+  min-height: var(--control-height);
 }
 
 /* Approve and cancel are fixed across the application: accent filled for the
@@ -89,8 +96,70 @@
   border: 1px solid var(--danger);
 }
 
+/* The filled destructive button, used only to confirm inside a dialog, where
+   the decision has already been made deliberately. In a list row Delete stays
+   outlined (.buttonDanger) so it never competes with the primary action. Both
+   confirmation dialogs pull from here, so the two cannot drift apart. */
+.buttonDangerFilled {
+  composes: button;
+  color: var(--on-danger);
+  background: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.buttonDangerFilled:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.buttonPlain:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .error {
   color: var(--danger);
   font-size: var(--text-secondary);
   margin: 0;
+}
+
+/*
+ * Filter chips. Both filter groups (experiment status, run reproduced) used to
+ * define their own chip, and had drifted apart: 29.5px against 36px tall, 13px
+ * against 15px type, pill against 5px corners. They are the same control doing
+ * the same job, so the definition lives here once and both compose from it.
+ * The shared control height keeps a chip level with the search box and the
+ * primary button when they share a row.
+ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  font-family: inherit;
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--ink-muted);
+}
+
+.chipActive {
+  composes: chip;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.chipCount {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
 }

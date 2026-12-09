@@ -26,11 +26,17 @@
   text-align: right;
 }
 
+/*
+ * The sortable headers carry a SortIndicator, which is drawn at rest, so the
+ * column reads as sortable before any pointer touches it. Hover and focus
+ * reinforce that but are no longer the only signal: the usability study found
+ * only 1 of 3 participants discovered sorting when hover was all there was.
+ */
 .sortButton {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 36px;
+  gap: var(--space-2);
+  min-height: var(--control-height);
   padding: 0 var(--space-1);
   font: inherit;
   color: inherit;
@@ -42,15 +48,11 @@
 
 .sortButton:hover {
   color: var(--ink);
+  background: var(--paper);
 }
 
-.arrow {
-  display: inline-block;
-  min-width: 1ch;
-}
-
-@media (max-width: 640px) {
-  .sortButton {
-    min-height: 44px;
-  }
+/* The column currently sorted stays identifiable from the text alone. */
+.sortButtonActive {
+  color: var(--ink);
+  font-weight: 600;
 }

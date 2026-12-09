@@ -1,13 +1,19 @@
-.header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
 .newButton {
   composes: buttonPrimary from "../styles/controls.module.css";
-  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Keeps the search box and the create button together as one unit, so that
+   when the row wraps they move to the next line side by side. The minimum
+   width is deliberately larger than the space left beside the status chips,
+   so the pair takes its own full width row rather than squeezing the search
+   box until its placeholder truncates. */
+.searchGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 480px;
 }
 
 .controls {
@@ -19,19 +25,11 @@
 }
 
 .search {
-  font: inherit;
+  composes: input from "../styles/controls.module.css";
   font-size: var(--text-secondary);
-  color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  min-width: 260px;
+  min-width: 0;
   flex: 1;
-}
-
-.search:hover {
-  border-color: var(--ink-muted);
 }
 
 .list {
@@ -70,9 +68,22 @@
   max-width: 48ch;
 }
 
+.emptyAction {
+  composes: buttonPrimary from "../styles/controls.module.css";
+  margin-top: var(--space-6);
+}
+
 @media (max-width: 640px) {
-  .search {
+  .searchGroup {
+    flex-wrap: wrap;
     min-width: 0;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .newButton {
     width: 100%;
   }
 }

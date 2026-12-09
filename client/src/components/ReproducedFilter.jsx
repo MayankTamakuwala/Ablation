@@ -17,7 +17,7 @@ export default function ReproducedFilter({ value, counts, onChange }) {
           <button
             key={option.countKey}
             type="button"
-            className={active ? styles.chip + " " + styles.chipActive : styles.chip}
+            className={active ? styles.chipActive : styles.chip}
             aria-pressed={active}
             onClick={() => onChange(option.value)}
           >
