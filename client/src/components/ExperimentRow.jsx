@@ -8,7 +8,18 @@ export default function ExperimentRow({ experiment, onEdit, onDelete, onStatusCh
 
   return (
     <article className={styles.row}>
-      <h2 className={styles.title}>{title}</h2>
+      {/* Title and question are one block on purpose. They are the two things
+          worth scanning down a column of 1,040 records, so they take the only
+          flexible track and everything else is sized to its content. */}
+      <div className={styles.identity}>
+        <h2 className={styles.title}>{title}</h2>
+        <p className={styles.question}>{question}</p>
+      </div>
+
+      <p className={styles.meta}>
+        <span className={styles.model}>{baseModel}</span>
+        <span className={styles.dataset}>{dataset}</span>
+      </p>
 
       {/* Status was the field participants changed most and the most expensive
           one to reach: it meant opening the whole edit form to touch a single
@@ -26,12 +37,6 @@ export default function ExperimentRow({ experiment, onEdit, onDelete, onStatusCh
           </option>
         ))}
       </select>
-
-      <p className={styles.question}>{question}</p>
-      <p className={styles.meta}>
-        <span>{baseModel}</span>
-        <span>{dataset}</span>
-      </p>
 
       <div className={styles.actions}>
         <button type="button" className={styles.edit} onClick={() => onEdit(experiment)}>

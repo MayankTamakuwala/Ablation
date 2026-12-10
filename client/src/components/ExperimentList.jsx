@@ -331,7 +331,7 @@ export default function ExperimentList() {
       )}
 
       {loading && page.items.length === 0 && (
-        <Skeleton rows={5} height={132} label="Loading experiments" />
+        <Skeleton rows={9} height={62} label="Loading experiments" />
       )}
 
       {!loading && !error && page.items.length === 0 && (

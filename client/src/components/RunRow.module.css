@@ -3,7 +3,7 @@
    figure and its neighbour is already carried by the column alignment. */
 .row > th,
 .row > td {
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-2);
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
   text-align: left;
@@ -16,20 +16,34 @@
 
 /* Model ids run long and have no spaces to break on, so an experiment titled
    after one would otherwise set the width of the whole table. The identifier
-   below already breaks anywhere; the title has to as well. */
+   below already breaks anywhere; the title has to as well.
+   
+   Clamped to one line rather than set to nowrap. nowrap would stop the wrap
+   by making the column's min-content the whole string, which is the width
+   problem again from the other direction. Clamping leaves the text wrapping
+   and only caps how much of it is drawn, so a row stays one line tall while
+   the full title is still in the DOM for a screen reader. */
 .label {
-  display: block;
   font-weight: 500;
   color: var(--ink);
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .model {
-  display: block;
   font-family: var(--font-mono);
   font-size: var(--text-caption);
   color: var(--ink-muted);
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .date {
