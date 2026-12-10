@@ -1,0 +1,36 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--paper) 50%,
+    var(--surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* The height is the part that does the work, so with motion turned off the
+   blocks stay and only the sweep goes. */
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+    background: var(--surface);
+  }
+}

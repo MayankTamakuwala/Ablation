@@ -5,6 +5,7 @@ import {
   createExperiment,
   deleteExperiment,
   getExperiment,
+  listDatasets,
   listExperiments,
   updateExperiment,
 } from "../db/experiments.js";
@@ -32,6 +33,8 @@ router.get("/", async (req, res, next) => {
     }
 
     const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const dataset =
+      typeof req.query.dataset === "string" ? req.query.dataset.trim().slice(0, 120) : "";
     const limit =
       boundedInt(req.query.limit, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE) || DEFAULT_PAGE_SIZE;
     const skip = boundedInt(req.query.skip, 0, 1000000);
@@ -39,11 +42,20 @@ router.get("/", async (req, res, next) => {
     const userId = req.user._id.toString();
 
     const [{ items, total }, counts] = await Promise.all([
-      listExperiments(userId, { status, search, limit, skip }),
-      countsByStatus(userId, { search }),
+      listExperiments(userId, { status, search, dataset, limit, skip }),
+      countsByStatus(userId, { search, dataset }),
     ]);
 
     res.json({ items, total, counts, limit, skip });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Declared before "/:id", or the id route swallows the word "datasets".
+router.get("/datasets", async (req, res, next) => {
+  try {
+    res.json({ items: await listDatasets(req.user._id.toString()) });
   } catch (error) {
     next(error);
   }

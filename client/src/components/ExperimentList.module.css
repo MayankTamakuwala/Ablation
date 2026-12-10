@@ -22,6 +22,32 @@
   gap: var(--space-3);
 }
 
+/* The chips and the dataset select are one row and wrap together. The select
+   is at the end because status is the axis people reach for first, and it is
+   the one the chips already make free. */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.datasetFilter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.datasetLabel {
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+}
+
+.dataset {
+  composes: select from "../styles/controls.module.css";
+  font-size: var(--text-secondary);
+}
+
 .search {
   composes: input from "../styles/controls.module.css";
   font-size: var(--text-secondary);
@@ -37,10 +63,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.message {
-  color: var(--ink-muted);
 }
 
 .error {
@@ -64,6 +86,15 @@
   color: var(--ink-muted);
   margin: 0 auto;
   max-width: 48ch;
+}
+
+/* Quieter than the body copy above it: this explains why the result is empty,
+   which is worth reading second rather than first. */
+.emptyWhy {
+  margin: var(--space-3) auto 0;
+  max-width: 56ch;
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
 }
 
 .emptyAction {

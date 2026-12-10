@@ -7,11 +7,17 @@ async function experiments() {
   return getCollection(COLLECTION);
 }
 
-function buildFilter(userId, { status = "", search = "" }) {
+function buildFilter(userId, { status = "", search = "", dataset = "" }) {
   const filter = { userId };
 
   if (status) {
     filter.status = status;
+  }
+
+  // Exact, not a pattern. The value comes from a select populated with the
+  // account's own datasets, so there is nothing to match loosely against.
+  if (dataset) {
+    filter.dataset = dataset;
   }
 
   if (search) {
@@ -24,10 +30,10 @@ function buildFilter(userId, { status = "", search = "" }) {
 
 export async function listExperiments(
   userId,
-  { status = "", search = "", limit = 20, skip = 0 } = {}
+  { status = "", search = "", dataset = "", limit = 20, skip = 0 } = {}
 ) {
   const collection = await experiments();
-  const filter = buildFilter(userId, { status, search });
+  const filter = buildFilter(userId, { status, search, dataset });
 
   // _id breaks ties so a row cannot appear on two pages when several
   // experiments share an updatedAt value.
@@ -47,13 +53,15 @@ export async function listExperiments(
 /**
  * Counts per status for the filter chips.
  *
- * These deliberately ignore the status filter and respect the search box. The
- * chips are how you switch status, so they have to show what you would get by
- * switching, not what you already have selected.
+ * These deliberately ignore the status filter and respect every other filter.
+ * The chips are how you switch status, so they have to show what you would
+ * get by switching, not what you already have selected. The dataset select is
+ * not how you switch status, so a count that ignored it would promise rows
+ * the dataset filter is about to remove.
  */
-export async function countsByStatus(userId, { search = "" } = {}) {
+export async function countsByStatus(userId, { search = "", dataset = "" } = {}) {
   const collection = await experiments();
-  const filter = buildFilter(userId, { search });
+  const filter = buildFilter(userId, { search, dataset });
 
   const rows = await collection
     .aggregate([{ $match: filter }, { $group: { _id: "$status", n: { $sum: 1 } } }])
@@ -69,6 +77,20 @@ export async function countsByStatus(userId, { search = "" } = {}) {
   });
 
   return counts;
+}
+
+/**
+ * The distinct datasets this account has used, for the filter control.
+ *
+ * Scoped to the user, so the list names only datasets they can actually
+ * reach, and it shrinks as their records do rather than offering a fixed
+ * vocabulary from the seed.
+ */
+export async function listDatasets(userId) {
+  const collection = await experiments();
+  const values = await collection.distinct("dataset", { userId });
+
+  return values.filter(Boolean).sort((a, b) => a.localeCompare(b));
 }
 
 export async function getExperiment(userId, id) {
