@@ -1,0 +1,50 @@
+/*
+ * A segmented control, built from two links. It is deliberately not styled
+ * like the header's section nav: that moves between parts of the application,
+ * this swaps how one part is drawn, and the two should not look alike.
+ */
+
+.group {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--paper);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+}
+
+.off,
+.on {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--control-height) - 6px);
+  min-width: 84px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  border-radius: 3px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.off {
+  color: var(--ink-muted);
+}
+
+.off:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.on {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* The fill is replaced wholesale in forced colours, so the current view keeps
+   an edge that survives the swap. */
+@media (forced-colors: active) {
+  .on {
+    border: 1px solid currentColor;
+  }
+}
