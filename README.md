@@ -9,8 +9,9 @@ you could get the number back.
 
 **Slides:** https://docs.google.com/presentation/d/1AuBIiOLX8MCPSZWiGFMb2T9BPoF--pE_uIlEgB1Lvng/edit?usp=sharing
 
-Sign in with `demo` / `ablation2026` to see it populated, or register an account, which
-starts empty.
+Sign in with one click on **Open the demo account** to see it populated, or register an
+account, which starts empty. The credentials are `demo` / `ablation2026` if you would
+rather type them.
 
 ## Authors
 
@@ -108,8 +109,11 @@ dataset, a base model from the catalog, a status and optional notes. Only the qu
 the base model are the interesting part. Everything else is bookkeeping.
 
 **Work through the list.** Filter to one of four statuses (planned, running, concluded,
-abandoned) using the chips, which carry live counts. Search across title, question and
-dataset. Both narrow the same query, and the counts respect the search while ignoring the
+abandoned) using the chips, which carry live counts, and narrow to a single dataset with
+the select beside them. Status was the only axis until Project 4, which the study found
+too coarse: the question people asked was what kind of thing an experiment was, not what
+state it was in. The dataset list is built from the account's own records, so it names
+only datasets that are actually reachable. Search across title, question and dataset. Both narrow the same query, and the counts respect the search while ignoring the
 status filter, because the chips are how you change status in the first place. Results page
 twenty at a time.
 
@@ -120,7 +124,17 @@ opening the full form for this and then abandoning it, which is
 [issue 5](docs/USABILITY-STUDY.md#issue-5-changing-status-requires-opening-the-full-edit-form).
 
 **Edit in place.** The same form opens pre-filled against an existing record, so correcting
-a dataset name does not mean retyping the question.
+a dataset name does not mean retyping the question. The title and the question carry an
+example and a one line rule above them, and a character count appears as the limit comes
+into reach rather than sitting there from the first keystroke. Opening a **concluded**
+experiment adds a note saying that changing the dataset or the model edits the record of
+what already ran. It is a warning, not a lock: see
+[What the study changed](#what-the-study-changed) for why.
+
+**Page from either end.** The pagination bar is rendered above the list as well as below
+it. The study found people scrolling to the bottom to page and back to the top to read, on
+every page change. The two bars are separate navigation landmarks and say which is which,
+so a screen reader does not meet the same name twice.
 
 **Delete with a confirmation, or abandon instead.** The dialog counts the runs that will go
 with the experiment before you confirm, and offers **Abandon instead** as a second action,
@@ -429,25 +443,26 @@ wireframe/                  The wireframes the design document is built on
 Everything under `/api` returns JSON. Every route except register and sign in requires an
 authenticated session, carried in an `httpOnly` cookie.
 
-| Method | Route                  | Purpose                                                                         |
-| ------ | ---------------------- | ------------------------------------------------------------------------------- |
-| GET    | `/api/health`          | Liveness check                                                                  |
-| GET    | `/api/auth/me`         | The signed in user, or `null`                                                   |
-| POST   | `/api/auth/register`   | Create an account and sign in                                                   |
-| POST   | `/api/auth/login`      | Sign in                                                                         |
-| POST   | `/api/auth/logout`     | Destroy the session                                                             |
-| GET    | `/api/experiments`     | Your experiments, with `status`, `search`, `limit`, `skip`                      |
-| POST   | `/api/experiments`     | Create one                                                                      |
-| GET    | `/api/experiments/:id` | One experiment                                                                  |
-| PUT    | `/api/experiments/:id` | Update one, relabelling its runs if the title changed                           |
-| DELETE | `/api/experiments/:id` | Delete one and every run attached to it                                         |
-| GET    | `/api/runs`            | Your runs, with `sort`, `order`, `reproduced`, `experimentId`, `search`, paging |
-| POST   | `/api/runs`            | Log a run                                                                       |
-| GET    | `/api/runs/:id`        | One run                                                                         |
-| PUT    | `/api/runs/:id`        | Update one                                                                      |
-| DELETE | `/api/runs/:id`        | Delete one                                                                      |
-| GET    | `/api/models`          | Catalog search, with `search`, `task`, `limit`                                  |
-| GET    | `/api/models/tasks`    | Distinct task names and the catalog size                                        |
+| Method | Route                       | Purpose                                                                         |
+| ------ | --------------------------- | ------------------------------------------------------------------------------- |
+| GET    | `/api/health`               | Liveness check                                                                  |
+| GET    | `/api/auth/me`              | The signed in user, or `null`                                                   |
+| POST   | `/api/auth/register`        | Create an account and sign in                                                   |
+| POST   | `/api/auth/login`           | Sign in                                                                         |
+| POST   | `/api/auth/logout`          | Destroy the session                                                             |
+| GET    | `/api/experiments`          | Your experiments, with `status`, `dataset`, `search`, `limit`, `skip`           |
+| GET    | `/api/experiments/datasets` | The distinct datasets this account has used                                     |
+| POST   | `/api/experiments`          | Create one                                                                      |
+| GET    | `/api/experiments/:id`      | One experiment                                                                  |
+| PUT    | `/api/experiments/:id`      | Update one, relabelling its runs if the title changed                           |
+| DELETE | `/api/experiments/:id`      | Delete one and every run attached to it                                         |
+| GET    | `/api/runs`                 | Your runs, with `sort`, `order`, `reproduced`, `experimentId`, `search`, paging |
+| POST   | `/api/runs`                 | Log a run                                                                       |
+| GET    | `/api/runs/:id`             | One run                                                                         |
+| PUT    | `/api/runs/:id`             | Update one                                                                      |
+| DELETE | `/api/runs/:id`             | Delete one                                                                      |
+| GET    | `/api/models`               | Catalog search, with `search`, `task`, `limit`                                  |
+| GET    | `/api/models/tasks`         | Distinct task names and the catalog size                                        |
 
 Both list endpoints return `{ items, total, counts, limit, skip }`. `counts` holds the
 totals the filter chips display: per status for experiments, reproduced and not reproduced
@@ -527,19 +542,39 @@ privately for grading instead.
 | 3   | The model picker does not confirm a selection   | Must     | Yes, [#8](../../issues/8)        |
 | 4   | No URL routing, Back leaves the application     | Should   | Yes, [#17](../../issues/17)      |
 | 5   | Changing status requires the full edit form     | Should   | Yes, [#18](../../issues/18)      |
-| 6   | Pagination sits below the fold                  | Should   | [#19](../../issues/19)           |
-| 7   | No grouping except by status                    | Should   | [#21](../../issues/21)           |
+| 6   | Pagination sits below the fold                  | Should   | Yes, [#19](../../issues/19)      |
+| 7   | No grouping except by status                    | Should   | Yes, [#21](../../issues/21)      |
 | 8   | Alignment and spacing on the runs filter toggle | Should   | Yes, [#11](../../issues/11)      |
 | 9   | Reproduced and not reproduced look alike        | Should   | Yes, [#20](../../issues/20)      |
-| 10  | Getting in takes more work than it should       | Could    | [#28](../../issues/28)           |
-| 11  | Search does not tolerate imperfect recall       | Could    | [#29](../../issues/29)           |
+| 10  | Getting in takes more work than it should       | Could    | Yes, [#28](../../issues/28)      |
+| 11  | Search does not tolerate imperfect recall       | Could    | Part, [#29](../../issues/29)     |
 | 12  | Users prefer abandoning to deleting             | Could    | Yes, with [#18](../../issues/18) |
-| 13  | No guidance on a good title or question         | Could    | [#30](../../issues/30)           |
-| 14  | Concluded experiments offer meaningless edits   | Could    | [#31](../../issues/31)           |
-| 15  | No loading state on filter changes              | Could    | [#32](../../issues/32)           |
+| 13  | No guidance on a good title or question         | Could    | Yes, [#30](../../issues/30)      |
+| 14  | Concluded experiments offer meaningless edits   | Could    | Yes, [#31](../../issues/31)      |
+| 15  | No loading state on filter changes              | Could    | Yes, [#32](../../issues/32)      |
 | 16  | No visualisation of run metrics                 | Would    | [#33](../../issues/33)           |
 
-Every **Must** shipped, along with four of the six Shoulds. The two left are #19 and #21.
+Fifteen of the sixteen were addressed: every **Must**, every **Should**, and every
+**Could**. The one left is the **Would**, [#33](../../issues/33), a chart of run metrics,
+which is the largest item on the list and the one the study itself marked as a future
+iteration.
+
+Two of those answers are narrower than the issue, and it is worth saying which:
+
+**Issue 11 is marked Part, not Yes.** The issue asked for either tolerant matching or
+visible guidance, and this is the guidance. Matching is still a plain case-insensitive
+substring: a misspelling still returns nothing. What changed is that an empty result now
+names what it searched and how, so it reads as "no record contains that string" rather
+than as silence. Real typo tolerance means a text index or a trigram comparison on the
+server, which is a different piece of work from the one the empty state needed.
+
+**Issue 14 was a decision before it was a change: warn, do not lock.** A participant asked
+how an experiment that had already run could still have its model changed. That is a fair
+question about meaning rather than about permission. Disabling the field would answer it by
+making a concluded record impossible to correct, and a record can be concluded and still
+have the wrong model typed into it. So the form says what the edit means, in a note above
+the field, and still allows it. The suggestion to log a different model as its own
+experiment is in the note, because that is usually what the question is really about.
 
 Three further pieces of work are not single numbered study issues: the keyboard and screen
 reader audit ([#9](../../issues/9), [#10](../../issues/10)), the shared control palette

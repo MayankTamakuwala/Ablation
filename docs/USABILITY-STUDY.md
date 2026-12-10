@@ -749,14 +749,21 @@ separates a real defect from one person's preference.
 updated after it. Each issue records what was actually built under "Was it implemented?
 How?", with links to the tracking issue and the pull request that carried it.
 
-| Priority | Issues | Shipped |
-| -------- | ------ | ------- |
-| Must     | 3      | 3       |
-| Should   | 6      | 4       |
-| Could    | 6      | 1       |
-| Would    | 1      | 0       |
+| Priority | Issues | Addressed |
+| -------- | ------ | --------- |
+| Must     | 3      | 3         |
+| Should   | 6      | 6         |
+| Could    | 6      | 6         |
+| Would    | 1      | 0         |
 
-Every Must shipped. The two Should items left are Issue 6 and Issue 7.
+Every Must, every Should and every Could was addressed. The one left is the Would, Issue
+16, a chart of run metrics, which this report already identified as the natural headline
+feature for a later iteration rather than for this one.
+
+Two of the answers are narrower than the issue asked for, and are marked as such where
+they appear. Issue 11 got the visible guidance the issue offered as an alternative rather
+than tolerant matching, so a misspelling still returns nothing. Issue 7 got filtering by
+dataset, not the free-form labels that were its longer term half.
 
 The Project 3 code froze at `3482adf` on 2026-11-15 and the Project 4 work starts at
 `33cbad4`, so everything this iteration changed is listed by:
@@ -836,7 +843,7 @@ page change.
 **Change:** Constrain list height to the viewport with internal scrolling, or repeat the
 pagination control above the list. P2 suggested a windowed list.
 **Priority:** **Should**
-**Was it implemented? How?** Not in this iteration. Tracked as issue [#19] and still open. It was ranked below the three Must items and the structural work on routing and the experiment reference, and no participant failed a task because of it.
+**Was it implemented? How?** Yes, issue [#19], merged in PR [#46]. The pagination bar is now rendered above the list as well as below it, in both sections. Constraining the list to the viewport with an internal scroll was the other option in the issue and was rejected: the runs table already scrolls sideways inside its own region, and nesting a second scroll area inside the first is worse than the problem. Each bar is its own navigation landmark and names which end of the list it belongs to, so a screen reader does not meet "Pagination" twice.
 
 ## Issue 7: No way to group experiments except by status
 
@@ -847,7 +854,7 @@ is trying to do; P2 wanted free-form labels to cross-reference runs across confi
 labels. Also rename the "Search labels" placeholder on the runs page, which set P2's
 expectation of tagging in the first place.
 **Priority:** **Should**
-**Was it implemented? How?** Not in this iteration. Tracked as issue [#21] and still open. It is the largest of the remaining Should items, since grouping by model or dataset needs a second filter axis in both the API and the list, and free-form labels would need a new field on the record.
+**Was it implemented? How?** Yes, issue [#21], merged in PR [#46]. The experiment list has a dataset select beside the status chips, and the chip counts respect it. The vocabulary is built with a `distinct` over the account's own records rather than hardcoded, so it names only datasets that are actually reachable and shrinks as the records do. Base model was the other axis offered in the issue and is the wrong control for it: the catalog holds 1,000 identifiers, so a select over them would be a worse search box. Free-form labels, the longer term half of the issue, are still not built. The runs search placeholder that set the expectation of tagging now reads "Search experiment or base model", which is what it actually does.
 
 ## Issue 8: Alignment and spacing on the runs filter toggle
 
@@ -878,7 +885,7 @@ a query parameter; P3 asked for OAuth sign-in.
 **Change:** A one-click demo sign-in is the cheap version and addresses both. Third party
 auth is a much larger change.
 **Priority:** **Could**
-**Was it implemented? How?** Not in this iteration. Tracked as issue [#28] and still open. Third party sign in stays out of scope; the affordable version is a one-click demo sign in.
+**Was it implemented? How?** Yes, issue [#28], merged in PR [#46]. The sign in screen already carried a panel showing the demo credentials as text to copy; that panel is now a button that signs in directly, with the credentials kept below it for anyone signing in on a second device. Nothing was added to the form itself, so the screen is no more cluttered than it was. The request posts straight through rather than filling the fields first, which avoids leaving a password in component state. Third party sign in stays out of scope.
 
 ## Issue 11: Search does not tolerate imperfect recall
 
@@ -889,7 +896,7 @@ nothing. P3: "you don't always remember what you're looking for."
 **Change:** Tolerant matching, or visible guidance about which fields are searched so a
 failed search is interpretable.
 **Priority:** **Could**
-**Was it implemented? How?** Not in this iteration. Tracked as issue [#29] and still open. Tolerant matching is a larger change than it appears, since it needs either a text index or a trigram comparison rather than the current escaped-substring regex.
+**Was it implemented? How?** Partly, issue [#29], merged in PR [#46]. The issue offered two routes, tolerant matching or visible guidance, and this is the guidance. Matching is still a plain case-insensitive substring, so a misspelling still returns nothing. What changed is that an empty result now names what was searched, which fields were searched and that the rule is substring matching, and repeats which filters are narrowing the view. The result reads as "no record contains that string" rather than as silence. Real typo tolerance needs a text index or a trigram comparison on the server and is a different piece of work from the one the empty state needed.
 
 ## Issue 12: Users prefer abandoning to deleting
 
@@ -912,7 +919,7 @@ question at 500, but nothing in the form communicates expectations before the us
 **Change:** Placeholder examples in both fields, and a visible character count as the limit
 is approached.
 **Priority:** **Could**
-**Was it implemented? How?** Not in this iteration. Tracked as issue [#30] and still open.
+**Was it implemented? How?** Yes, issue [#30], merged in PR [#46]. The title and the research question each carry a one line rule above the field and an example in the placeholder. The rule is in described-by text rather than in the placeholder on purpose: placeholder text disappears at the first keystroke, which is exactly when the guidance is wanted, and it is not reliably announced. A character count appears as the limit comes into reach, at 40 characters left on the title and 80 on the question, rather than sitting on screen from the start where it would read as a target to fill. The count element is mounted empty up front, because a live region that appears at the same moment as its content is not reliably announced.
 
 ## Issue 14: Editing a concluded experiment offers meaningless changes
 
@@ -921,7 +928,7 @@ is approached.
 "Isn't this experiment already ran? So how can I change the model again here?"
 **Change:** Disable or warn on fields that cannot sensibly change once status is concluded.
 **Priority:** **Could**
-**Was it implemented? How?** Not in this iteration. Tracked as issue [#31] and still open. The question of whether a concluded experiment should be locked outright or only warned about is still unresolved.
+**Was it implemented? How?** Yes, issue [#31], merged in PR [#46], after resolving the open question the issue recorded. The decision is to warn rather than lock. P2's question was about meaning rather than permission, and disabling the field would answer it by making a concluded record impossible to correct, which matters because a record can be concluded and still have the wrong model typed into it. Opening a concluded experiment now shows a note above the dataset and model fields saying that changing them edits the record of what already ran, and suggesting a separate experiment if the run used a different model. The fields stay editable. The decision and the reasoning are recorded in the repository README, as the issue asked.
 
 ## Issue 15: No loading state on filter changes
 
@@ -929,7 +936,7 @@ is approached.
 **Issue:** Content shrinks and re-expands on each filter change instead of holding shape.
 **Change:** Skeleton placeholders that preserve layout while the request is in flight.
 **Priority:** **Could**
-**Was it implemented? How?** Not in this iteration. Tracked as issue [#32] and still open.
+**Was it implemented? How?** Yes, issue [#32], merged in PR [#46]. A skeleton of placeholder blocks the height of the rows they replace stands in while a request is in flight and nothing is on screen yet, so the page holds the shape it is about to be instead of collapsing to a one line "Loading..." and reopening. Where rows are already on screen they stay there through the next request and only the contents change, with `aria-busy` on the list and the table saying so. The blocks themselves are `aria-hidden`, since announcing eight empty boxes would be worse than silence, and the sweep animation is dropped under `prefers-reduced-motion` while the heights stay.
 
 ## Issue 16: No visualisation of run metrics
 

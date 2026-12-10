@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import PropTypes from "prop-types";
+import CharacterCount from "./CharacterCount.jsx";
 import ModelPicker from "./ModelPicker.jsx";
 import { request } from "../lib/api.js";
 import styles from "./ExperimentForm.module.css";
@@ -33,6 +34,13 @@ export default function ExperimentForm({ experiment = null, onSaved, onCancel })
 
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  // Warn rather than lock. A participant asked how an experiment that had
+  // already run could still have its model changed, which is a fair question
+  // about meaning, not about permission: a concluded record can still have
+  // the wrong model typed into it, and disabling the field would leave no way
+  // to correct that. So the form says what the edit means and lets it happen.
+  const concluded = editing && fields.status === "concluded";
 
   const id = useId();
 
@@ -80,32 +88,50 @@ export default function ExperimentForm({ experiment = null, onSaved, onCancel })
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
+        {/* The hints are described by, not placeholder, text. Placeholder text
+            disappears the moment typing starts, which is exactly when the
+            guidance is wanted, and it is not reliably announced. The example
+            in the placeholder is a sample answer; the rule is in the hint. */}
         <div className={styles.field}>
           <label className={styles.label} htmlFor={id + "-title"}>
             Title *
           </label>
+          <p className={styles.hint} id={id + "-title-hint"}>
+            A short name you will pick out of a list. The model and the dataset have their
+            own fields, so they do not need repeating here.
+          </p>
           <input
             className={styles.input}
             id={id + "-title"}
+            aria-describedby={id + "-title-hint"}
+            placeholder="Lower learning rate at batch size 64"
             value={fields.title}
             onChange={(event) => set("title", event.target.value)}
             maxLength={120}
             required
           />
+          <CharacterCount value={fields.title} limit={120} />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor={id + "-question"}>
             Research question *
           </label>
+          <p className={styles.hint} id={id + "-question-hint"}>
+            One sentence, phrased as something a number could answer. This is the field
+            the whole record hangs off.
+          </p>
           <textarea
             className={styles.textarea}
             id={id + "-question"}
+            aria-describedby={id + "-question-hint"}
+            placeholder="Does a lower learning rate recover the accuracy we lose at batch size 64?"
             value={fields.question}
             onChange={(event) => set("question", event.target.value)}
             maxLength={500}
             required
           />
+          <CharacterCount value={fields.question} limit={500} showWithin={80} />
         </div>
 
         <div className={styles.pair}>
@@ -116,6 +142,7 @@ export default function ExperimentForm({ experiment = null, onSaved, onCancel })
             <input
               className={styles.input}
               id={id + "-dataset"}
+              placeholder="cifar100"
               value={fields.dataset}
               onChange={(event) => set("dataset", event.target.value)}
               maxLength={120}
@@ -141,6 +168,14 @@ export default function ExperimentForm({ experiment = null, onSaved, onCancel })
             </select>
           </div>
         </div>
+
+        {concluded && (
+          <p className={styles.notice} role="note">
+            This experiment is concluded. Changing the dataset or the base model edits the
+            record of what already ran, rather than planning something new. If the run
+            used a different model, log it as its own experiment.
+          </p>
+        )}
 
         <div className={styles.field}>
           <ModelPicker

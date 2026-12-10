@@ -1,12 +1,28 @@
 import PropTypes from "prop-types";
 import styles from "./Pagination.module.css";
 
-export default function Pagination({ skip, limit, total, onChange }) {
+/**
+ * `position` is not decoration. The bar is rendered twice on every list, once
+ * above and once below, because the study found people scrolling to the
+ * bottom to page and back to the top to read, on every page change. Two
+ * navigation landmarks with the same name is itself an accessibility fault,
+ * so each one says which it is.
+ */
+export default function Pagination({
+  skip,
+  limit,
+  total,
+  onChange,
+  position = "bottom",
+}) {
   const first = total === 0 ? 0 : skip + 1;
   const last = Math.min(skip + limit, total);
 
   return (
-    <nav className={styles.bar} aria-label="Pagination">
+    <nav
+      className={position === "top" ? styles.barTop : styles.bar}
+      aria-label={"Pagination, " + position + " of list"}
+    >
       <p className={styles.range}>
         Showing {first} to {last} of {total}
       </p>
@@ -37,4 +53,5 @@ Pagination.propTypes = {
   limit: PropTypes.number.isRequired,
   total: PropTypes.number.isRequired,
   onChange: PropTypes.func.isRequired,
+  position: PropTypes.oneOf(["top", "bottom"]),
 };

@@ -5,6 +5,17 @@
   margin-top: var(--space-6);
 }
 
+/* The same bar above the list. It sits closer to what it pages and gets a
+   rule under it, so the two copies do not read as one control repeated by
+   mistake. */
+.barTop {
+  composes: bar;
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
 .range {
   color: var(--ink-muted);
   font-size: var(--text-secondary);

@@ -96,8 +96,16 @@
   margin: 0;
 }
 
+/* Quiet, not accent. The real sign in button above it is the primary action
+   on this screen and there is only ever one of those. */
+.demoButton {
+  composes: buttonQuiet from "../styles/controls.module.css";
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
 .demoValue {
-  font-family: var(--font-mono);
-  font-size: var(--text-secondary);
-  margin: var(--space-1) 0 0;
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+  margin: var(--space-2) 0 0;
 }

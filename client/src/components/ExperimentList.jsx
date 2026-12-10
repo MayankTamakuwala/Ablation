@@ -4,6 +4,7 @@ import ExperimentForm from "./ExperimentForm.jsx";
 import StatusFilter from "./StatusFilter.jsx";
 import ExperimentRow from "./ExperimentRow.jsx";
 import Pagination from "./Pagination.jsx";
+import Skeleton from "./Skeleton.jsx";
 import { buildQuery, request } from "../lib/api.js";
 import styles from "./ExperimentList.module.css";
 
@@ -32,6 +33,8 @@ function applyStatus(page, id, from, to) {
 // inputs are the session cookie and its own state, not anything a parent passes.
 export default function ExperimentList() {
   const [status, setStatus] = useState("");
+  const [dataset, setDataset] = useState("");
+  const [datasets, setDatasets] = useState([]);
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [skip, setSkip] = useState(0);
@@ -59,6 +62,24 @@ export default function ExperimentList() {
   const [deletingRuns, setDeletingRuns] = useState(null);
 
   const searchId = useId();
+  const datasetId = useId();
+
+  // The dataset vocabulary belongs to the account, so it is fetched once
+  // rather than hardcoded. A failure here costs the filter and nothing else,
+  // so it does not raise the page level error.
+  useEffect(() => {
+    let cancelled = false;
+
+    request("/api/experiments/datasets")
+      .then((result) => {
+        if (!cancelled) setDatasets(result.items);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken]);
 
   // Typing fires one request per keystroke without this. The applied value is
   // what the query actually uses, so the input stays responsive either way.
@@ -71,7 +92,7 @@ export default function ExperimentList() {
   // past the end of a shorter list, looking at nothing.
   useEffect(() => {
     setSkip(0);
-  }, [status, appliedSearch]);
+  }, [status, dataset, appliedSearch]);
 
   useEffect(() => {
     let cancelled = false;
@@ -81,7 +102,7 @@ export default function ExperimentList() {
       setError("");
 
       try {
-        const query = buildQuery({ status, search: appliedSearch, skip });
+        const query = buildQuery({ status, dataset, search: appliedSearch, skip });
         const result = await request("/api/experiments" + query);
 
         if (!cancelled) {
@@ -103,7 +124,7 @@ export default function ExperimentList() {
     return () => {
       cancelled = true;
     };
-  }, [status, appliedSearch, skip, reloadToken]);
+  }, [status, dataset, appliedSearch, skip, reloadToken]);
 
   // Deleting an experiment now takes its runs with it, so the dialog has to be
   // able to say how many before the decision is made, not after.
@@ -134,7 +155,7 @@ export default function ExperimentList() {
     };
   }, [deleting]);
 
-  const filtering = status !== "" || appliedSearch !== "";
+  const filtering = status !== "" || dataset !== "" || appliedSearch !== "";
 
   async function handleStatusChange(experiment, next) {
     const previous = experiment.status;
@@ -269,7 +290,32 @@ export default function ExperimentList() {
           />
         </div>
 
-        <StatusFilter value={status} counts={page.counts} onChange={setStatus} />
+        <div className={styles.filterRow}>
+          <StatusFilter value={status} counts={page.counts} onChange={setStatus} />
+
+          {/* Status was the only axis an experiment could be grouped on, which
+              the study found too coarse: the question people asked was what
+              kind of thing an experiment was, not what state it was in. The
+              dataset is the axis the records already carry. */}
+          <div className={styles.datasetFilter}>
+            <label className={styles.datasetLabel} htmlFor={datasetId}>
+              Dataset
+            </label>
+            <select
+              className={styles.dataset}
+              id={datasetId}
+              value={dataset}
+              onChange={(event) => setDataset(event.target.value)}
+            >
+              <option value="">All datasets</option>
+              {datasets.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       {error && (
@@ -284,7 +330,9 @@ export default function ExperimentList() {
         </p>
       )}
 
-      {loading && page.items.length === 0 && <p className={styles.message}>Loading...</p>}
+      {loading && page.items.length === 0 && (
+        <Skeleton rows={5} height={132} label="Loading experiments" />
+      )}
 
       {!loading && !error && page.items.length === 0 && (
         <div className={styles.empty}>
@@ -293,9 +341,25 @@ export default function ExperimentList() {
           </h2>
           <p className={styles.emptyBody}>
             {filtering
-              ? "Try a different status, or clear the search box. If you came here to record something new, start it below."
+              ? "If you came here to record something new, start it below."
               : "An experiment is a question you are trying to answer, plus the dataset and base model you are answering it with. Runs get logged against it once it exists."}
           </p>
+
+          {/* A study participant pointed out that you do not always remember
+              what you are looking for. Matching is plain substring, so a
+              misspelling returns nothing with no explanation. Naming the
+              fields and the rule is what makes an empty result readable. */}
+          {filtering && (
+            <p className={styles.emptyWhy}>
+              {appliedSearch
+                ? '"' +
+                  appliedSearch +
+                  '" was matched against the title, the research question and the dataset, as a plain substring. Part of a word works, a misspelling does not.'
+                : "Nothing in this account matches the filters above."}
+              {status ? " Status is narrowed to " + status + "." : ""}
+              {dataset ? " Dataset is narrowed to " + dataset + "." : ""}
+            </p>
+          )}
 
           {/* A search that returns nothing is the exact moment the usability
               study caught: every participant typed into search when they meant
@@ -313,7 +377,18 @@ export default function ExperimentList() {
 
       {page.items.length > 0 && (
         <>
-          <ul className={styles.list}>
+          <Pagination
+            skip={skip}
+            limit={page.limit}
+            total={page.total}
+            onChange={setSkip}
+            position="top"
+          />
+
+          {/* The list stays on screen while the next page loads, so the only
+              thing that changes is its contents. aria-busy is what tells a
+              screen reader the rows under it are about to be replaced. */}
+          <ul className={styles.list} aria-busy={loading}>
             {page.items.map((experiment) => (
               <li key={experiment._id}>
                 <ExperimentRow

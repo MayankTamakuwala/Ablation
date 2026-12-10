@@ -3,6 +3,10 @@ import PropTypes from "prop-types";
 import { request } from "../lib/api.js";
 import styles from "./SignInForm.module.css";
 
+// The demo account is shared, seeded and public: these are published in the
+// README and on this screen on purpose, and they guard nothing.
+const DEMO = { username: "demo", password: "ablation2026" };
+
 export default function SignInForm({ onSignedIn }) {
   const [mode, setMode] = useState("signin");
   const [username, setUsername] = useState("");
@@ -16,26 +20,36 @@ export default function SignInForm({ onSignedIn }) {
   const fieldId = useId();
   const registering = mode === "register";
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  async function signIn(path, payload) {
     setError("");
     setSubmitting(true);
 
     try {
-      const payload = registering
-        ? { username, password, displayName }
-        : { username, password };
-
-      const result = await request(
-        registering ? "/api/auth/register" : "/api/auth/login",
-        { method: "POST", body: payload }
-      );
-
+      const result = await request(path, { method: "POST", body: payload });
       onSignedIn(result.user);
     } catch (problem) {
       setError(problem.message);
       setSubmitting(false);
     }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    await signIn(
+      registering ? "/api/auth/register" : "/api/auth/login",
+      registering ? { username, password, displayName } : { username, password }
+    );
+  }
+
+  // Posted straight through rather than typed into the fields first. Filling
+  // the inputs and then submitting them would be a longer way round to the
+  // same request, and it would leave a password sitting in component state.
+  async function signInAsDemo() {
+    await signIn("/api/auth/login", {
+      username: DEMO.username,
+      password: DEMO.password,
+    });
   }
 
   function switchMode() {
@@ -123,9 +137,23 @@ export default function SignInForm({ onSignedIn }) {
         </p>
       </section>
 
+      {/* Both participants who reached this screen asked for a way in that
+          did not involve copying a username and a password by hand. The
+          credentials stay visible, because they are also how you sign in on
+          a second device, but the common path is now one button. */}
       <div className={styles.demo}>
-        <p className={styles.demoLabel}>Demo account</p>
-        <p className={styles.demoValue}>demo / ablation2026</p>
+        <p className={styles.demoLabel}>Just looking?</p>
+        <button
+          className={styles.demoButton}
+          type="button"
+          disabled={submitting}
+          onClick={signInAsDemo}
+        >
+          {submitting ? "Working..." : "Open the demo account"}
+        </button>
+        <p className={styles.demoValue}>
+          or sign in above with {DEMO.username} / {DEMO.password}
+        </p>
       </div>
     </main>
   );

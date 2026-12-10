@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import ConfirmDeleteDialog from "./ConfirmDeleteDialog.jsx";
 import Pagination from "./Pagination.jsx";
+import Skeleton from "./Skeleton.jsx";
 import ReproducedFilter from "./ReproducedFilter.jsx";
 import RunForm from "./RunForm.jsx";
 import RunTable from "./RunTable.jsx";
@@ -82,13 +83,13 @@ export default function RunsPage() {
           )}
 
           <label className="visuallyHidden" htmlFor={searchId}>
-            Search runs
+            Search runs by experiment or base model
           </label>
           <input
             className={styles.search}
             id={searchId}
             type="search"
-            placeholder="Search label or base model"
+            placeholder="Search experiment or base model"
             value={runs.search}
             onChange={(event) => runs.setSearch(event.target.value)}
           />
@@ -117,7 +118,7 @@ export default function RunsPage() {
       )}
 
       {runs.loading && page.items.length === 0 && (
-        <p className={styles.message}>Loading...</p>
+        <Skeleton rows={8} height={62} label="Loading runs" />
       )}
 
       {empty && (
@@ -130,6 +131,17 @@ export default function RunsPage() {
               ? "Try a different filter, or clear the search box."
               : "A run is one training job: its hyperparameters, its results and whether you could reproduce it. Log one right after it finishes, while the terminal is still open."}
           </p>
+
+          {/* Same reasoning as the experiments list: an empty result should
+              say what was searched and how, rather than leaving the viewer to
+              guess whether they misspelled something or have no such run. */}
+          {runs.filtering && runs.search.trim() !== "" && (
+            <p className={styles.emptyWhy}>
+              &quot;{runs.search.trim()}&quot; was matched against the experiment title
+              and the base model, as a plain substring. Part of a word works, a
+              misspelling does not.
+            </p>
+          )}
           {runs.filtering ? (
             <button
               type="button"
@@ -154,7 +166,16 @@ export default function RunsPage() {
 
       {page.items.length > 0 && (
         <>
+          <Pagination
+            skip={runs.skip}
+            limit={page.limit}
+            total={page.total}
+            onChange={runs.setSkip}
+            position="top"
+          />
+
           <RunTable
+            busy={runs.loading}
             runs={page.items}
             sort={runs.sort}
             order={runs.order}

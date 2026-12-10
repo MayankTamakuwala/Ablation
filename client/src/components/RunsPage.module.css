@@ -43,10 +43,6 @@
   color: var(--danger);
 }
 
-.message {
-  color: var(--ink-muted);
-}
-
 /* The dashed border marks a placeholder rather than a broken region. */
 .empty {
   display: flex;
@@ -62,6 +58,13 @@
 
 .emptyHeading {
   font-size: var(--text-heading);
+}
+
+.emptyWhy {
+  max-width: 56ch;
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
 }
 
 .emptyBody {

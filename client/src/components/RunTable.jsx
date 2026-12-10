@@ -31,13 +31,23 @@ function sortDirection(active, order) {
   return order === "asc" ? "asc" : "desc";
 }
 
-export default function RunTable({ runs, sort, order, onSort, onEdit, onDelete }) {
+export default function RunTable({
+  runs,
+  sort,
+  order,
+  onSort,
+  onEdit,
+  onDelete,
+  busy = false,
+}) {
   return (
     // A table can be wider than a phone. It scrolls inside its own region, so
     // the page never scrolls sideways, and the region is focusable so a
     // keyboard user can scroll it too.
     <div className={styles.scroll} role="region" aria-label="Logged runs" tabIndex={0}>
-      <table className={styles.table}>
+      {/* The rows stay put while the next page loads, so the table keeps its
+          height and only its contents change. aria-busy says so out loud. */}
+      <table className={styles.table} aria-busy={busy}>
         <caption className="visuallyHidden">Logged training runs</caption>
         <thead>
           <tr>
@@ -94,6 +104,7 @@ export default function RunTable({ runs, sort, order, onSort, onEdit, onDelete }
 }
 
 RunTable.propTypes = {
+  busy: PropTypes.bool,
   runs: PropTypes.arrayOf(runShape).isRequired,
   sort: PropTypes.string.isRequired,
   order: PropTypes.oneOf(["asc", "desc"]).isRequired,
