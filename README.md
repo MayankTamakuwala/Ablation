@@ -91,6 +91,12 @@ waiting for a hover.
 
 ![The runs table showing 1,100 runs with a Reproduced column of Yes and No, sort indicators on every numeric column, and Edit and Delete on each row](docs/screenshot-runs.png)
 
+The same runs as a chart. Two panels over one shared learning rate axis, a slider that
+scrubs through the points, a readout for the point it is on, and the numbers behind every
+point as a table underneath.
+
+![The chart view: mean accuracy and mean loss plotted against learning rate in two stacked panels, each line inside a shaded one standard deviation band, a crosshair on 1e-4, a scrub slider below, a readout reading 1e-4, 94 runs, 35 reproduced, accuracy 0.775 plus or minus 0.125, and a seven row table of the same figures](docs/screenshot-chart.png)
+
 Creating an experiment. The base model field searches the seeded catalog and shows each
 model's task and download count, so you pick an identifier rather than typing one.
 
@@ -165,6 +171,12 @@ and delete flow applies.
 and a reproduced run carries a filled badge while an unreproduced one stays as quiet text.
 Only one of the two states is worth picking out of a long table, so only one of them is
 given weight; both are still spelled out in words, so the badge is never the only signal.
+
+**Read the same runs as a chart.** The runs section has two views, each with its own
+URL: `/runs` is the table and `/runs/chart` plots mean accuracy and mean loss against
+learning rate. The search box and the reproduced filter scope both, so switching views
+keeps the slice you were looking at. The chart summarises every run that matches rather
+than the twenty on the current page, which is the one thing the table cannot show you.
 
 **The run also keeps the experiment's title alongside the id**, so the table renders without
 a join. That copy is maintained rather than left to drift: renaming an experiment rewrites
@@ -431,7 +443,10 @@ client/
   src/main.jsx              React entry
   src/App.jsx               Session check, then sign in or the app
   src/lib/api.js            Every fetch call in the client lives here
+  src/lib/chart.js          Axis scales and number formatting for the chart
   src/hooks/useRuns.js      Run loading, filtering and sorting state
+  src/hooks/useRunMetrics.js   The per learning rate summary behind the chart
+  src/hooks/useElementWidth.js Element width, so the chart draws at real pixels
   src/components/           One component per file, each with its own CSS module
   src/styles/               Design tokens, resets, shared control styles
 docs/                       Design document, usability study and screenshots
@@ -458,6 +473,7 @@ authenticated session, carried in an `httpOnly` cookie.
 | DELETE | `/api/experiments/:id`      | Delete one and every run attached to it                                         |
 | GET    | `/api/runs`                 | Your runs, with `sort`, `order`, `reproduced`, `experimentId`, `search`, paging |
 | POST   | `/api/runs`                 | Log a run                                                                       |
+| GET    | `/api/runs/metrics`         | Accuracy and loss per learning rate, for the chart                              |
 | GET    | `/api/runs/:id`             | One run                                                                         |
 | PUT    | `/api/runs/:id`             | Update one                                                                      |
 | DELETE | `/api/runs/:id`             | Delete one                                                                      |
@@ -472,6 +488,15 @@ show a sort indicator that does not match what the server did.
 Runs can be sorted on `createdAt`, `accuracy`, `loss`, `learningRate`, `batchSize`,
 `epochs`, `seed` and `durationMinutes`. Any other value is rejected rather than passed
 through, so the query string can never name an arbitrary document path.
+
+`GET /api/runs/metrics` returns `{ points, rates, total }`, where each point is one
+learning rate with its run count, how many of those reproduced, and the mean and
+population standard deviation of accuracy and loss. It takes the same `reproduced`,
+`search` and `experimentId` filters as the list, so the chart and the table always show
+the same slice. The grouping happens in the database rather than in the browser, and at
+most 24 learning rates come back: `rates` says how many there were in total, so the view
+can say it is showing a subset instead of quietly dropping points. The route is declared
+before `/api/runs/:id`, or the id route answers for it.
 
 `POST /api/runs` and `PUT /api/runs/:id` take an `experimentId`, not an experiment name.
 The id has to be a 24 character hex string and it has to load as an experiment owned by the
@@ -552,12 +577,12 @@ privately for grading instead.
 | 13  | No guidance on a good title or question         | Could    | Yes, [#30](../../issues/30)      |
 | 14  | Concluded experiments offer meaningless edits   | Could    | Yes, [#31](../../issues/31)      |
 | 15  | No loading state on filter changes              | Could    | Yes, [#32](../../issues/32)      |
-| 16  | No visualisation of run metrics                 | Would    | [#33](../../issues/33)           |
+| 16  | No visualisation of run metrics                 | Would    | Yes, [#33](../../issues/33)      |
 
-Fifteen of the sixteen were addressed: every **Must**, every **Should**, and every
-**Could**. The one left is the **Would**, [#33](../../issues/33), a chart of run metrics,
-which is the largest item on the list and the one the study itself marked as a future
-iteration.
+All sixteen were addressed: every **Must**, every **Should**, every **Could**, and the
+**Would**. [#33](../../issues/33), a chart of run metrics, was the largest item on the
+list and the one the study itself marked as a future iteration; it was built here
+instead, as the [chart view](#the-chart-and-why-it-is-two-panels) on the runs section.
 
 Two of those answers are narrower than the issue, and it is worth saying which:
 
@@ -670,6 +695,38 @@ because eleven columns genuinely do not fit a narrow window, so the scroll conta
 carries a gradient at whichever edge has more content behind it. That cue is the part that
 was missing before, not the scrolling.
 
+That wider container left a defect behind it. The page width had been a constant written
+in two stylesheets, and only the content stylesheet was changed, so on the runs section
+the header stayed 1,040px wide while the content under it ran to 1,360px: the brand sat
+160px inside the `h1` below it. The width is now one custom property, `--shell`, declared
+on the page wrapper and read by both, so the header and the content cannot drift apart
+again. Measured at 1440, 1280, 1024, 820 and 480px, on both sections: the brand and the
+`h1` share a left edge and the header and the main element share a right edge at every
+one.
+
+### The chart, and why it is two panels
+
+Accuracy runs 0 to 1 and loss does not, so the two cannot share a y axis. The tempting
+answer is one plot with a second y axis on the right, and it is the wrong one: the point
+at which two unrelated scales are lined up is arbitrary, so the chart invents a
+relationship the data does not contain. They are drawn as two panels over one shared x
+axis instead, which compares them honestly and costs only vertical space.
+
+The x axis is logarithmic, because the learning rates in the seeded data span 1e-5 to
+1e-3 and a linear axis would pile six of the seven into the left eighth of the plot.
+
+Each panel carries one line, so there is no legend: a legend exists to tell series apart,
+and a single series has nothing to be told apart from. The panel title says what is
+plotted. Around each line is a band of one standard deviation either side of the mean,
+drawn as a 12% wash rather than a solid fill, so it reads as context for the line rather
+than as a second mark competing with it. Minimum and maximum were the first attempt and
+were useless: across several hundred noisy runs the extremes are nearly the full range of
+the metric, which draws a band that says nothing.
+
+Only one value is labelled per panel, the best one. A number beside all seven points is
+seven numbers nobody reads; the rest are in the readout under the chart and in the table
+under that.
+
 ### Why this palette
 
 The application is a lab notebook. Someone opens it to read numbers they are going to make
@@ -744,21 +801,40 @@ written, and the ratio is recorded next to it in the file.
 - Every control is a real `<button>`, `<input>`, `<select>` or `<form>`. There are no
   clickable `div` elements anywhere in the client.
 - Animation is guarded by `prefers-reduced-motion`.
+- **The chart is not the only way to read the chart.** The SVG is `aria-hidden`: a drawing
+  announced element by element is noise, and everything in it is already somewhere a
+  screen reader can reach. The caption above the plot names the measure and states the
+  headline in words, the readout under it gives the point the scrubber is on, and the
+  table under that carries every point as numbers.
+- **The scrubber is a native `<input type="range">`.** Arrow keys, Home, End, Page Up and
+  Page Down, pointer drag and touch all come with it, and so does the announcement. Its
+  `aria-valuetext` reads `Learning rate 1e-4, 94 runs, mean accuracy 0.775, mean loss
+0.534` rather than `4 of 7`. The visible readout deliberately is not a live region as
+  well: a slider already announces itself, and doing both reads every step twice.
+- **Forced colours are handled explicitly.** A `fill` set from a custom property is not
+  swapped out by the forced palette, so the line, the markers, the band and every piece of
+  text inside the SVG name a system colour in a `forced-colors` block. Without it the
+  panel titles stayed near black on a black canvas.
 
 ### Audit results
 
 Audited on 8 December 2026 with axe-core 4.14.1 and Lighthouse 13.7.0, driven over the
-Chrome DevTools Protocol, and axe re-run on 9 December against the reordered toolbars and
-the widened runs table. Both passes were run against the production build rather than the
-dev server, since the two have produced different bundles here before.
+Chrome DevTools Protocol, axe re-run on 9 December against the reordered toolbars and the
+widened runs table, and again on 10 December against the chart view. Every pass was run
+against the production build rather than the dev server, since the two have produced
+different bundles here before.
 
-| State                           | axe violations |
-| ------------------------------- | -------------- |
-| Signed out, sign in screen      | 0              |
-| Signed in, experiments list     | 0              |
-| Signed in, runs table           | 0              |
-| Delete confirmation dialog open | 0              |
-| Log run form open               | 0              |
+| State                            | axe violations |
+| -------------------------------- | -------------- |
+| Signed out, sign in screen       | 0              |
+| Signed in, experiments list      | 0              |
+| Signed in, runs table            | 0              |
+| Delete confirmation dialog open  | 0              |
+| Log run form open                | 0              |
+| Chart view                       | 0              |
+| Chart view after scrubbing       | 0              |
+| Chart view filtered to one slice | 0              |
+| Chart view with nothing to plot  | 0              |
 
 Lighthouse accessibility: **100 / 100**, with no failing audits. Lighthouse leaves ten checks
 that it cannot automate; those are covered by the keyboard pass below rather than left
@@ -772,15 +848,16 @@ which skipped a level (`heading-order`).
 The keyboard pass was run with dispatched key events rather than scripted focus calls, so it
 exercises the same path a person using a keyboard would.
 
-| Check                                | Result                                                                                           |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Tab order matches visual order       | Matches on the sign in screen, the experiments list and the runs page                            |
-| Visible focus ring on every stop     | Present on every stop, `2px` solid `#2b50d8`                                                     |
-| Sign in without a mouse              | Completes                                                                                        |
-| Runs table sorting from the keyboard | Enter cycles unsorted, descending, ascending                                                     |
-| Model picker from the keyboard       | Type, Tab into the results, Enter selects, Change clears, each step announced in the live region |
-| Delete dialog focus containment      | Tabbing never reaches a control outside the dialog                                               |
-| Delete dialog Escape                 | Closes                                                                                           |
+| Check                                 | Result                                                                                                                                             |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tab order matches visual order        | Matches on the sign in screen, the experiments list and the runs page                                                                              |
+| Visible focus ring on every stop      | Present on every stop, `2px` solid `#2b50d8`                                                                                                       |
+| Sign in without a mouse               | Completes                                                                                                                                          |
+| Runs table sorting from the keyboard  | Enter cycles unsorted, descending, ascending                                                                                                       |
+| Model picker from the keyboard        | Type, Tab into the results, Enter selects, Change clears, each step announced in the live region                                                   |
+| Delete dialog focus containment       | Tabbing never reaches a control outside the dialog                                                                                                 |
+| Delete dialog Escape                  | Closes                                                                                                                                             |
+| Scrubbing the chart from the keyboard | Tab reaches the slider, arrows step point by point, End jumps to the last, the crosshair, the axis label, the readout and the table row all follow |
 
 Focus inside the open dialog cycles Cancel, the document, Delete run, and back. The stop on
 the document is Chrome's own wrap behaviour at the edge of a modal `<dialog>`; the page
@@ -818,6 +895,14 @@ in the runs half. `git log --follow <file>` is the authority on any individual f
 - **The runs table scrolls sideways below about 1280px.** Eleven columns of figures do not
   fit a narrow window. The scroll container shows a gradient at whichever edge has content
   behind it, but a column is still a scroll away rather than on screen.
+- **The chart plots at most 24 learning rates.** Learning rate is a free number, so an
+  account that never reuses a value would produce one point per run. Past 24 distinct
+  rates the chart keeps the busiest 24, says so above the plot, and leaves the rest to the
+  table. In practice a sweep uses a handful of standard values and the cap is never
+  reached.
+- **The chart shows mean and spread, not individual runs.** It answers which learning rate
+  tends to work, not which single run was best. The table view is still where an
+  individual run lives.
 - **The two seed scripts are separate, and the order is now load bearing.** `npm run seed`
   does not populate runs, and the runs script has to be run on its own. It can no longer
   invent an experiment name to attach a run to, so against an account with no experiments it
