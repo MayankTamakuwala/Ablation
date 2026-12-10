@@ -134,6 +134,9 @@ export default function useRuns() {
     setReproduced,
     search,
     setSearch,
+    // The debounced value, not the box. The chart reads this so it issues one
+    // request per pause in typing, the same as the table does.
+    appliedSearch,
     filtering: reproduced !== "" || appliedSearch !== "",
     clearFilters,
     sort,

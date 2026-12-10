@@ -8,7 +8,11 @@ import PropTypes from "prop-types";
 import { request } from "./lib/api.js";
 import styles from "./App.module.css";
 
-const TITLES = { "/experiments": "Experiments", "/runs": "Runs" };
+const TITLES = {
+  "/experiments": "Experiments",
+  "/runs": "Runs",
+  "/runs/chart": "Runs chart",
+};
 
 // One heading per route, so the h1 still names the section the way it did when
 // the view was state rather than a URL.
@@ -101,14 +105,14 @@ export default function App() {
   }
 
   return (
-    <div className={styles.page}>
+    <div
+      className={
+        styles.page + (location.pathname.startsWith("/runs") ? " " + styles.pageWide : "")
+      }
+    >
       <AppHeader user={user} onSignOut={handleSignOut} />
 
-      <main
-        className={
-          styles.main + (location.pathname === "/runs" ? " " + styles.mainWide : "")
-        }
-      >
+      <main className={styles.main}>
         <Routes>
           <Route
             path="/experiments"
@@ -118,8 +122,12 @@ export default function App() {
               </Section>
             }
           />
+          {/* The trailing wildcard is what lets the runs section own more than
+              one URL: /runs is the table and /runs/chart is the chart, and
+              RunsPage stays mounted across the two so the filters survive the
+              switch. */}
           <Route
-            path="/runs"
+            path="/runs/*"
             element={
               <Section title="Runs">
                 <RunsPage />

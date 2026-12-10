@@ -3,8 +3,10 @@
   background: var(--surface);
 }
 
+/* --shell is set on the page wrapper, so the header and the content below it
+   are always the same width as each other. */
 .inner {
-  max-width: 1040px;
+  max-width: var(--shell, 1040px);
   margin: 0 auto;
   padding: var(--space-4);
   display: flex;

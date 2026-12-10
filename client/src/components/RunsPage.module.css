@@ -38,6 +38,17 @@
   flex-shrink: 0;
 }
 
+/* The filter chips and the view switch share a row. Both reframe everything
+   below them, and giving each its own line pushed the first run a third of
+   the way down the page. */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
 .error {
   margin: 0 0 var(--space-4);
   color: var(--danger);

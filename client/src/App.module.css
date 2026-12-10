@@ -1,23 +1,31 @@
+/*
+ * One shell width for the whole page, declared here and inherited by the
+ * header as well as the content. It was a constant in two stylesheets until
+ * the runs section needed a wider one, at which point the content moved and
+ * the header stayed where it was: the brand sat 160px inside the h1 beneath
+ * it. A custom property is what keeps the two from drifting again.
+ */
 .page {
+  --shell: 1040px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-}
-
-.main {
-  max-width: 1040px;
-  width: 100%;
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
 }
 
 /* The runs table is eleven columns of figures and it does not fit the measure
    the rest of the app is set to: at 1040px it overflowed by 406px at every
    window width, which put Loss, Duration and both row actions off screen
    behind a horizontal scroll nothing advertised. The reading measure is for
-   prose; a table is not prose. */
-.mainWide {
-  max-width: 1360px;
+   prose; a table is not prose, and neither is a chart. */
+.pageWide {
+  --shell: 1360px;
+}
+
+.main {
+  max-width: var(--shell);
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
 }
 
 .title {

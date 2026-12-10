@@ -754,11 +754,11 @@ How?", with links to the tracking issue and the pull request that carried it.
 | Must     | 3      | 3         |
 | Should   | 6      | 6         |
 | Could    | 6      | 6         |
-| Would    | 1      | 0         |
+| Would    | 1      | 1         |
 
-Every Must, every Should and every Could was addressed. The one left is the Would, Issue
-16, a chart of run metrics, which this report already identified as the natural headline
-feature for a later iteration rather than for this one.
+Every issue in the list was addressed, the Would included. Issue 16, a chart of run
+metrics, was written up here as the natural headline feature for a later iteration; it
+was built in this one instead.
 
 Two of the answers are narrower than the issue asked for, and are marked as such where
 they appear. Issue 11 got the visible guidance the issue offered as an alternative rather
@@ -946,7 +946,13 @@ read a table.
 **Change:** A chart view on the runs section.
 **Priority:** **Would**. Largest item here and the natural headline feature for a future
 iteration.
-**Was it implemented? How?** Not in this iteration. Tracked as issue [#33] and still open, and it remains the headline candidate for future work.
+**Was it implemented? How?** Yes, issue [#33], merged in PR [#48]. The runs section now has two views with their own URLs: `/runs` is the table and `/runs/chart` plots mean accuracy and mean loss against learning rate. The search box and the reproduced filter scope both, so switching views keeps the slice you were looking at, and the chart summarises every matching run rather than the twenty on the current page.
+
+Scrubbing is a native `<input type="range">` rather than a custom widget. It gives arrow keys, Home, End, Page Up and Page Down, pointer drag and touch for free, and it announces itself: its `aria-valuetext` reads `Learning rate 1e-4, 94 runs, mean accuracy 0.775, mean loss 0.534` rather than `4 of 7`. Moving it moves the crosshair in both panels, bolds the learning rate on the axis, updates the readout under the chart and marks the matching row in the table. The pointer does the same thing through a hit area covering both panels, so the reader aims near a learning rate rather than at a four pixel dot.
+
+The accessibility risk this issue flagged was a canvas chart, so the drawing is inline SVG and is `aria-hidden`: everything in it is also in the caption above the plot, which states the headline in words, in the readout below it, and in a table of every point underneath. Accuracy and loss are two panels over one shared logarithmic x axis rather than one plot with two y axes, because the point at which two unrelated scales are aligned is arbitrary and invents a relationship the data does not contain. Each line carries a band of one standard deviation either side of the mean.
+
+Four chart states were audited with axe-core, including after scrubbing, filtered, and with nothing to plot: no violations in any of them.
 
 ---
 
@@ -1056,5 +1062,6 @@ Recorded honestly, because they affect how the results above should be read.
 [#38]: https://github.com/MayankTamakuwala/Ablation/pull/38
 [#43]: https://github.com/MayankTamakuwala/Ablation/pull/43
 [#46]: https://github.com/MayankTamakuwala/Ablation/pull/46
+[#48]: https://github.com/MayankTamakuwala/Ablation/pull/48
 [#9]: https://github.com/MayankTamakuwala/Ablation/issues/9
 [#10]: https://github.com/MayankTamakuwala/Ablation/issues/10
