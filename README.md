@@ -78,12 +78,12 @@ axios, no CORS middleware, no template engines.
 ## Screenshots
 
 The experiment list, signed in as the demo account. Create sits first and at the left,
-with search beside it and the status chips on the row beneath. The chips carry per status
-counts that stay accurate while you search, and the list pages through 1,040 seeded records
-twenty at a time. Status is a control in the row, so moving an experiment from planned to
-running never opens the form.
+with search beside it, and the status chips and the dataset select on the row beneath. The
+chips carry per status counts that stay accurate while you search, and the list pages
+through 1,040 seeded records twenty at a time. Status is a control in the row, so moving an
+experiment from planned to running never opens the form.
 
-![The experiment list: a New experiment button and a search box, status filter chips carrying counts, and experiment cards each with a status dropdown](docs/screenshot.png)
+![The experiment list: a New experiment button and a search box, status filter chips carrying counts and a dataset select, then a dense ruled list of experiments, each row carrying a title, its research question, the model and dataset, a status dropdown and Edit and Delete](docs/screenshot.png)
 
 The runs table. Reproduced is the second column so it reads down the page at a glance, and
 every sortable column shows a neutral indicator before anything is sorted rather than
@@ -610,6 +610,40 @@ One salient element per screen is the rule the palette already enforces: the fil
 button is the only filled accent thing on the page, so there is nothing for it to compete
 with.
 
+### Density
+
+Both sections list records a person is scanning, not reading, and through Project 3 both
+were far too loose for that.
+
+|                                       | Project 3 | Now      |
+| ------------------------------------- | --------- | -------- |
+| Experiment row height                 | 162px     | **62px** |
+| Experiments visible in a 900px window | 4         | **8**    |
+| Run row height                        | 109px     | **61px** |
+| Runs visible in a 900px window        | 7         | **9**    |
+
+An experiment was a bordered card with its own margin, so a list of 1,040 records showed
+four of them and every pair of records carried two borders and a gap between them. That is
+a lot of furniture for a log. The list is now one panel of ruled rows, the same container
+the runs table already used, which also means the two sections finally read as the same
+product. The hairline between two rows does in one pixel what the gap and four card edges
+were doing in roughly twenty, and that is most of where the height went.
+
+The study's complaint about pagination was really a complaint about density: both
+participants who raised it were scrolling because four records at a time is not enough to
+work with. Repeating the pagination bar answered the symptom; this answers the cause.
+
+Two details worth recording, because both are easy to get wrong:
+
+- Titles and model identifiers are clamped with `line-clamp`, not `white-space: nowrap`.
+  `nowrap` would cap the height by making the column's own minimum width the entire
+  string, which is the runs table's width problem reintroduced from the other direction.
+  Clamping leaves the text wrapping and only limits how much is drawn, so the full value
+  stays in the DOM for a screen reader.
+- The row cannot go below about 60px, and that is deliberate. Every control that shares a
+  row is at least `--control-height`, 44px, which is the touch target minimum. The limit
+  on density here is an accessibility decision, not a layout one.
+
 ### Spacing, and making the table fit
 
 Every margin, gap and padding value comes from a four pixel scale declared in
@@ -641,9 +675,9 @@ was missing before, not the scrolling.
 The application is a lab notebook. Someone opens it to read numbers they are going to make
 a decision on, so the palette is built to keep colour out of the way of the data.
 
-- The page is warm off white (`#fbfaf8`) rather than pure white, and cards sit on `#ffffff`.
-  The one step of brightness is what separates a record from the page without a drop shadow
-  or a heavy border competing with the figures inside it.
+- The page is warm off white (`#fbfaf8`) rather than pure white, and the panels that hold
+  records sit on `#ffffff`. The one step of brightness is what separates the records from
+  the page without a drop shadow or a heavy border competing with the figures inside them.
 - Exactly one accent (`#2b50d8`) carries every confirming action, the current sort direction
   and the focus ring. Because it appears nowhere else, a blue element on screen always means
   "this is the thing you act on or the thing you are on".
