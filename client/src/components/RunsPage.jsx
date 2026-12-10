@@ -1,10 +1,13 @@
 import { useId, useState } from "react";
+import { useLocation } from "react-router-dom";
 import ConfirmDeleteDialog from "./ConfirmDeleteDialog.jsx";
 import Pagination from "./Pagination.jsx";
 import Skeleton from "./Skeleton.jsx";
 import ReproducedFilter from "./ReproducedFilter.jsx";
+import RunChart from "./RunChart.jsx";
 import RunForm from "./RunForm.jsx";
 import RunTable from "./RunTable.jsx";
+import RunViewSwitch from "./RunViewSwitch.jsx";
 import useRuns from "../hooks/useRuns.js";
 import { request } from "../lib/api.js";
 import styles from "./RunsPage.module.css";
@@ -15,6 +18,10 @@ export default function RunsPage() {
   const runs = useRuns();
   const { page } = runs;
   const searchId = useId();
+  // The view is a URL, not a piece of state, so a chart of the runs can be
+  // bookmarked and shared. The filters live here either way, which is what
+  // keeps the two views showing the same slice when you switch between them.
+  const chartView = useLocation().pathname.startsWith("/runs/chart");
 
   // null when the form is closed, { run: null } to log a new run, and
   // { run } to edit one. The form can only be open for one of them at a time.
@@ -95,11 +102,14 @@ export default function RunsPage() {
           />
         </div>
 
-        <ReproducedFilter
-          value={runs.reproduced}
-          counts={page.counts}
-          onChange={runs.setReproduced}
-        />
+        <div className={styles.filterRow}>
+          <ReproducedFilter
+            value={runs.reproduced}
+            counts={page.counts}
+            onChange={runs.setReproduced}
+          />
+          <RunViewSwitch />
+        </div>
       </div>
 
       {formOpen && (
@@ -117,79 +127,85 @@ export default function RunsPage() {
         </p>
       )}
 
-      {runs.loading && page.items.length === 0 && (
-        <Skeleton rows={8} height={62} label="Loading runs" />
-      )}
-
-      {empty && (
-        <div className={styles.empty}>
-          <h2 className={styles.emptyHeading}>
-            {runs.filtering ? "No runs match this view" : "No runs logged yet"}
-          </h2>
-          <p className={styles.emptyBody}>
-            {runs.filtering
-              ? "Try a different filter, or clear the search box."
-              : "A run is one training job: its hyperparameters, its results and whether you could reproduce it. Log one right after it finishes, while the terminal is still open."}
-          </p>
-
-          {/* Same reasoning as the experiments list: an empty result should
-              say what was searched and how, rather than leaving the viewer to
-              guess whether they misspelled something or have no such run. */}
-          {runs.filtering && runs.search.trim() !== "" && (
-            <p className={styles.emptyWhy}>
-              &quot;{runs.search.trim()}&quot; was matched against the experiment title
-              and the base model, as a plain substring. Part of a word works, a
-              misspelling does not.
-            </p>
-          )}
-          {runs.filtering ? (
-            <button
-              type="button"
-              className={styles.secondary}
-              onClick={runs.clearFilters}
-            >
-              Clear filters
-            </button>
-          ) : (
-            !formOpen && (
-              <button
-                type="button"
-                className={styles.primary}
-                onClick={() => setEditor({ run: null })}
-              >
-                + Log run
-              </button>
-            )
-          )}
-        </div>
-      )}
-
-      {page.items.length > 0 && (
+      {chartView ? (
+        <RunChart reproduced={runs.reproduced} search={runs.appliedSearch} />
+      ) : (
         <>
-          <Pagination
-            skip={runs.skip}
-            limit={page.limit}
-            total={page.total}
-            onChange={runs.setSkip}
-            position="top"
-          />
+          {runs.loading && page.items.length === 0 && (
+            <Skeleton rows={8} height={62} label="Loading runs" />
+          )}
 
-          <RunTable
-            busy={runs.loading}
-            runs={page.items}
-            sort={runs.sort}
-            order={runs.order}
-            onSort={runs.toggleSort}
-            onEdit={(run) => setEditor({ run })}
-            onDelete={setPendingDelete}
-          />
+          {empty && (
+            <div className={styles.empty}>
+              <h2 className={styles.emptyHeading}>
+                {runs.filtering ? "No runs match this view" : "No runs logged yet"}
+              </h2>
+              <p className={styles.emptyBody}>
+                {runs.filtering
+                  ? "Try a different filter, or clear the search box."
+                  : "A run is one training job: its hyperparameters, its results and whether you could reproduce it. Log one right after it finishes, while the terminal is still open."}
+              </p>
 
-          <Pagination
-            skip={runs.skip}
-            limit={page.limit}
-            total={page.total}
-            onChange={runs.setSkip}
-          />
+              {/* Same reasoning as the experiments list: an empty result should
+                say what was searched and how, rather than leaving the viewer to
+                guess whether they misspelled something or have no such run. */}
+              {runs.filtering && runs.search.trim() !== "" && (
+                <p className={styles.emptyWhy}>
+                  &quot;{runs.search.trim()}&quot; was matched against the experiment
+                  title and the base model, as a plain substring. Part of a word works, a
+                  misspelling does not.
+                </p>
+              )}
+              {runs.filtering ? (
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={runs.clearFilters}
+                >
+                  Clear filters
+                </button>
+              ) : (
+                !formOpen && (
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    onClick={() => setEditor({ run: null })}
+                  >
+                    + Log run
+                  </button>
+                )
+              )}
+            </div>
+          )}
+
+          {page.items.length > 0 && (
+            <>
+              <Pagination
+                skip={runs.skip}
+                limit={page.limit}
+                total={page.total}
+                onChange={runs.setSkip}
+                position="top"
+              />
+
+              <RunTable
+                busy={runs.loading}
+                runs={page.items}
+                sort={runs.sort}
+                order={runs.order}
+                onSort={runs.toggleSort}
+                onEdit={(run) => setEditor({ run })}
+                onDelete={setPendingDelete}
+              />
+
+              <Pagination
+                skip={runs.skip}
+                limit={page.limit}
+                total={page.total}
+                onChange={runs.setSkip}
+              />
+            </>
+          )}
         </>
       )}
 

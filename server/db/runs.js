@@ -76,6 +76,72 @@ export async function countsByReproduced(userId, { search = "" } = {}) {
   return counts;
 }
 
+/**
+ * The most learning rates the chart will plot.
+ *
+ * Learning rate is a free number, so a project that never reuses a value would
+ * otherwise produce one group per run. The cap keeps the response bounded and
+ * the x axis readable; the route reports how many distinct rates there were, so
+ * the view can say it is showing a subset rather than quietly dropping data.
+ */
+export const MAX_CHART_POINTS = 24;
+
+/**
+ * Accuracy and loss summarised per learning rate, for the chart view.
+ *
+ * Grouped on the server because the alternative is shipping every matching run
+ * to the browser and reducing it there, which is the same page of data the
+ * table already pages through for a reason. The spread is one population
+ * standard deviation: min and max across a few hundred noisy runs is almost
+ * always the full range of the metric, which draws a band that says nothing.
+ */
+export async function metricsByLearningRate(
+  userId,
+  { reproduced = "", search = "", experimentId = "" } = {}
+) {
+  const collection = await runs();
+  const filter = buildFilter(userId, { reproduced, search, experimentId });
+
+  const [result] = await collection
+    .aggregate([
+      { $match: filter },
+      {
+        $group: {
+          _id: "$learningRate",
+          runs: { $sum: 1 },
+          reproducedRuns: { $sum: { $cond: ["$reproduced", 1, 0] } },
+          accuracyMean: { $avg: "$accuracy" },
+          accuracySd: { $stdDevPop: "$accuracy" },
+          lossMean: { $avg: "$loss" },
+          lossSd: { $stdDevPop: "$loss" },
+        },
+      },
+      {
+        $facet: {
+          // Busiest rates win a place on the axis, then the survivors go back
+          // into ascending order so the line is drawn left to right.
+          points: [
+            { $sort: { runs: -1, _id: 1 } },
+            { $limit: MAX_CHART_POINTS },
+            { $sort: { _id: 1 } },
+          ],
+          totals: [
+            { $group: { _id: null, rates: { $sum: 1 }, runs: { $sum: "$runs" } } },
+          ],
+        },
+      },
+    ])
+    .toArray();
+
+  const totals = result.totals[0] || { rates: 0, runs: 0 };
+
+  return {
+    points: result.points.map(({ _id, ...rest }) => ({ learningRate: _id, ...rest })),
+    rates: totals.rates,
+    total: totals.runs,
+  };
+}
+
 export async function getRun(userId, id) {
   if (!ObjectId.isValid(id)) {
     return null;

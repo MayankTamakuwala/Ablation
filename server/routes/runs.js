@@ -7,6 +7,7 @@ import {
   deleteRun,
   getRun,
   listRuns,
+  metricsByLearningRate,
   updateRun,
 } from "../db/runs.js";
 import { getExperiment } from "../db/experiments.js";
@@ -73,6 +74,28 @@ router.post("/", async (req, res, next) => {
 
     const created = await createRun(req.user._id.toString(), fields);
     res.status(201).json(created);
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * Summary for the chart view.
+ *
+ * Declared before "/:id", or the id route swallows the word "metrics" and
+ * answers with a 404 for a run that was never asked for.
+ */
+router.get("/metrics", async (req, res, next) => {
+  try {
+    const { reproduced, search, experimentId } = parseRunQuery(req.query);
+
+    res.json(
+      await metricsByLearningRate(req.user._id.toString(), {
+        reproduced,
+        search,
+        experimentId,
+      })
+    );
   } catch (error) {
     next(error);
   }
