@@ -946,7 +946,7 @@ read a table.
 **Change:** A chart view on the runs section.
 **Priority:** **Would**. Largest item here and the natural headline feature for a future
 iteration.
-**Was it implemented? How?** Yes, issue [#33], merged in PR [#48]. The runs section now has two views with their own URLs: `/runs` is the table and `/runs/chart` plots mean accuracy and mean loss against learning rate. The search box and the reproduced filter scope both, so switching views keeps the slice you were looking at, and the chart summarises every matching run rather than the twenty on the current page.
+**Was it implemented? How?** Yes, issue [#33], merged in PR [#49]. The runs section now has two views with their own URLs: `/runs` is the table and `/runs/chart` plots mean accuracy and mean loss against learning rate. The search box and the reproduced filter scope both, so switching views keeps the slice you were looking at, and the chart summarises every matching run rather than the twenty on the current page.
 
 Scrubbing is a native `<input type="range">` rather than a custom widget. It gives arrow keys, Home, End, Page Up and Page Down, pointer drag and touch for free, and it announces itself: its `aria-valuetext` reads `Learning rate 1e-4, 94 runs, mean accuracy 0.775, mean loss 0.534` rather than `4 of 7`. Moving it moves the crosshair in both panels, bolds the learning rate on the axis, updates the readout under the chart and marks the matching row in the table. The pointer does the same thing through a hit area covering both panels, so the reader aims near a learning rate rather than at a four pixel dot.
 
@@ -1062,6 +1062,6 @@ Recorded honestly, because they affect how the results above should be read.
 [#38]: https://github.com/MayankTamakuwala/Ablation/pull/38
 [#43]: https://github.com/MayankTamakuwala/Ablation/pull/43
 [#46]: https://github.com/MayankTamakuwala/Ablation/pull/46
-[#48]: https://github.com/MayankTamakuwala/Ablation/pull/48
+[#49]: https://github.com/MayankTamakuwala/Ablation/pull/49
 [#9]: https://github.com/MayankTamakuwala/Ablation/issues/9
 [#10]: https://github.com/MayankTamakuwala/Ablation/issues/10
