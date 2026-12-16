@@ -189,6 +189,7 @@ export async function updateRun(userId, id, fields) {
 
   return collection.findOneAndUpdate(
     { _id: new ObjectId(id), userId },
+    // Aaryan: Heads up: createRun saves experimentId as an ObjectId, but here it's saved as the string from the form, so an edited run drops out of its experiment's filter, rename and delete. Wrapping it in new ObjectId() here would fix it.
     { $set: { ...fields, updatedAt: new Date() } },
     { returnDocument: "after" }
   );

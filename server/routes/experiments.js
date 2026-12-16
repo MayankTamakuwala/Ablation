@@ -63,6 +63,7 @@ router.get("/datasets", async (req, res, next) => {
 
 router.post("/", async (req, res, next) => {
   try {
+    // Aaryan: Just a thought: runs check baseModel against the catalog, so reusing catalogHasModel here would keep experiments consistent with them.
     const fields = validateExperiment(req.body);
     const created = await createExperiment(req.user._id.toString(), fields);
 
