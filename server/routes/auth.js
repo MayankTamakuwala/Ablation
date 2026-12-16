@@ -16,6 +16,7 @@ router.post("/register", async (req, res, next) => {
       withDisplayName: true,
     });
 
+    // Aaryan: Small idea: the unique username index is only created in seed.js, so creating it when the server starts would keep duplicates out on a fresh database too.
     const existing = await findUserByUsername(username);
 
     if (existing) {
