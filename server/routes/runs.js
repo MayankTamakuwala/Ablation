@@ -70,6 +70,11 @@ router.post("/", async (req, res, next) => {
   try {
     const fields = validateRun(req.body);
     await requireCatalogModel(fields.baseModel);
+    /* Code Review (Ken): 
+    We can handling the possibility that an experiment is deleted between the ownership validation in attachExperiment() 
+    and the creation of the run. Since these are separate database operations, 
+    a concurrent deletion could leave a run referencing an experiment that no longer exists.
+    */
     await attachExperiment(req.user._id.toString(), fields);
 
     const created = await createRun(req.user._id.toString(), fields);

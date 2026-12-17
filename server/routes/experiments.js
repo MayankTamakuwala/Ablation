@@ -121,6 +121,10 @@ router.put("/:id", async (req, res, next) => {
 router.delete("/:id", async (req, res, next) => {
   try {
     const userId = req.user._id.toString();
+    /* Code Review (Ken): 
+    Suggest to use MongoDB transaction when deleting an experiment and its associated runs. 
+    Since these operations are performed separately, if deleting the runs fails after the experiment has already been deleted, 
+    orphaned run records could remain in the database. */
     const removed = await deleteExperiment(userId, req.params.id);
 
     if (!removed) {

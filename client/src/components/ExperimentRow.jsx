@@ -25,6 +25,11 @@ export default function ExperimentRow({ experiment, onEdit, onDelete, onStatusCh
           one to reach: it meant opening the whole edit form to touch a single
           value. A native select is the control that already works from the
           keyboard and already announces itself, so nothing is rebuilt here. */}
+
+      {/* Code Review (Ken): 
+          Nothing wrong here, just thought that we can provide clear feedback when an experiment's status is being saved, 
+          especially if the API request takes time or fails. */}
+          
       <select
         className={styles.status + " " + styles[status]}
         value={status}

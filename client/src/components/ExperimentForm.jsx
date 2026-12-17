@@ -87,6 +87,11 @@ export default function ExperimentForm({ experiment = null, onSaved, onCancel })
         )}
       </div>
 
+      {/* Code Review (Ken): 
+      We can provide field specific validation feedback for required inputs. 
+      Since noValidate disables the browser's built-in form validation, users may submit incomplete fields 
+      and receive only a general error message.
+      */}
       <form onSubmit={handleSubmit} noValidate>
         {/* The hints are described by, not placeholder, text. Placeholder text
             disappears the moment typing starts, which is exactly when the
