@@ -86,6 +86,12 @@ export default function ModelPicker({ value, onChange }) {
         />
       </div>
 
+
+      {/* Code Review (Ken): 
+      I notice you pay a lot of attention on accessibility by using aria-live="polite" to announce 
+      when a model is selected or cleared. This provides useful feedback for screen reader users 
+      without interrupting their current interaction. Good job! */}
+
       {/* The visible token above is the sighted cue. This one is always in the
           DOM so it is a live region before the value changes, which is what
           makes the update get announced rather than silently replaced. It
@@ -104,7 +110,13 @@ export default function ModelPicker({ value, onChange }) {
         </div>
       )}
 
+      {/* 
+        Code Review (Ken): 
+        We can add an accessible status announcement when search results become available here.
+        Just a suggestion, nothing wrong with it. :) */}
+
       {applied.length > 0 && (
+
         <ul className={styles.results}>
           {searching && results.length === 0 && (
             <li>

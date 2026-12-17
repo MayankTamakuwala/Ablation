@@ -27,6 +27,10 @@ export default function Pagination({
         Showing {first} to {last} of {total}
       </p>
 
+      {/* Code Review (Ken): 
+      I saw you have a good handling pagination boundaries by disabling Previous on the first page and Next on the last page. 
+      I also like the use of Math.max() to prevent negative skip values!
+      */}
       <button
         type="button"
         className={styles.button}

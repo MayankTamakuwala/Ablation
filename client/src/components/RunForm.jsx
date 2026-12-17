@@ -58,13 +58,21 @@ function toPayload(values) {
     baseModel: values.baseModel,
     reproduced: values.reproduced,
   };
-
+  // Code Review (Ken): 
+  // Just a suggestion, nothing wrong with this. We can actually add a client side validation for numeric ranges 
+  // before submitting the form. 
+  
   NUMBER_FIELDS.forEach((field) => {
     payload[field.name] = Number(values[field.name]);
   });
 
   return payload;
 }
+
+/* Code Review (Ken): 
+Good job on reusing the same form for both creating and editing runs. 
+This can reduce duplicated code and helps keep the user experience consistent.
+*/
 
 /**
  * One form, two modes. Editing reuses the create form, so there is no modal

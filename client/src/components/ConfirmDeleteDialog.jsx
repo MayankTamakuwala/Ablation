@@ -32,6 +32,10 @@ export default function ConfirmDeleteDialog({
     }
   }, [run]);
 
+  // Code Review (Ken): 
+  // I thought it is very good use of the native HTML dialog element instead of building a custom modal. 
+  // This provides built-in keyboard behavior, focus management and modal accessibility features. 
+  // I also like how aria labelledby connects the dialog to its heading. Awesome!
   return (
     <dialog
       ref={dialogRef}
@@ -55,6 +59,11 @@ export default function ConfirmDeleteDialog({
             {run.seed}, accuracy {run.accuracy.toFixed(4)}). It cannot be undone.
           </p>
 
+          {/* Code Review (Ken): 
+          There is nothing wrong here. Just a suggestion that rendering the error message only when an error actually exists. 
+          I see that the alert element is always present even when the error string is empty. 
+          Conditionally rendering it could keep the accessibility tree cleaner. Just a suggestion.
+          */}
           <p className={styles.error} role="alert">
             {error}
           </p>

@@ -27,6 +27,10 @@ export default function ExperimentPicker({ value, label, onChange, inputRef }) {
   const listId = useId();
   const wrapperRef = useRef(null);
 
+  // Code Review (Ken): 
+  // Good job on implementation of debouncing with useEffect and setTimeout(). 
+  // Waiting 250 milliseconds before searching helps reduce unnecessary API requests while the user types!
+
   // Typing fires one request per keystroke without this.
   useEffect(() => {
     const timer = setTimeout(() => setApplied(query.trim()), 250);
